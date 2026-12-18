@@ -270,7 +270,7 @@
         <div class="px-5 py-2.5 bg-slate-50/70 border-t border-slate-200 text-[11px] text-slate-500 flex flex-wrap gap-x-4 gap-y-1">
           <span><strong class="text-emerald-700">P</strong> = Present</span>
           <span><strong class="text-rose-700">A</strong> = Absent</span>
-          <span><strong class="text-amber-700">L</strong> = Late</span>
+          <span><strong class="text-amber-700">L</strong> = Leave</span>
           <span><strong class="text-slate-600">O</strong> = Off Day</span>
           <span><strong>-</strong> = Not Recorded</span>
         </div>
@@ -1108,7 +1108,7 @@
         const attendance = {};
         attendance[TODAY_STR] = {
           s1: 'Present', s2: 'Present', s3: 'Absent',
-          s4: 'Present', s5: 'Late',
+          s4: 'Present', s5: 'Leave',
           s6: 'Present', s7: 'Present',
           s8: 'Present', s9: 'Present',
           s10: 'Present', s11: 'Present'
@@ -1296,7 +1296,7 @@
           const st = state.attendance[d][studentId];
           if (st && st !== 'Off Day') {
             total += 1;
-            if (st === 'Present' || st === 'Late') present += 1;
+            if (st === 'Present' || st === 'Leave' || st === 'Late') present += 1;
           }
         });
         return total > 0 ? Math.round((present / total) * 100) : 100;
@@ -1321,7 +1321,7 @@
 
         const todayAtt = state.attendance[TODAY_STR] || {};
         const markedIds = Object.keys(todayAtt);
-        const presentCount = markedIds.filter((id) => todayAtt[id] === 'Present' || todayAtt[id] === 'Late').length;
+        const presentCount = markedIds.filter((id) => todayAtt[id] === 'Present' || todayAtt[id] === 'Leave' || todayAtt[id] === 'Late').length;
         const attPct = markedIds.length > 0 ? Math.round((presentCount / markedIds.length) * 100) : 0;
         document.getElementById('kpiTodayAttendance').textContent = `${attPct}%`;
         document.getElementById('kpiTodayAttendanceSub').textContent =
@@ -1440,7 +1440,7 @@
                 <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden" data-stu-id="${s.id}">
                   <button type="button" data-status="Present" class="att-pill status-pill-present ${st === 'Present' ? 'active' : ''} px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Present</button>
                   <button type="button" data-status="Absent" class="att-pill status-pill-absent ${st === 'Absent' ? 'active' : ''} px-2.5 py-1 text-xs font-semibold text-slate-600 border-l border-slate-200 hover:bg-slate-100 cursor-pointer">Absent</button>
-                  <button type="button" data-status="Late" class="att-pill status-pill-late ${st === 'Late' ? 'active' : ''} px-2.5 py-1 text-xs font-semibold text-slate-600 border-l border-slate-200 hover:bg-slate-100 cursor-pointer">Late</button>
+                  <button type="button" data-status="Leave" class="att-pill status-pill-late ${st === 'Leave' || st === 'Late' ? 'active' : ''} px-2.5 py-1 text-xs font-semibold text-slate-600 border-l border-slate-200 hover:bg-slate-100 cursor-pointer">Leave</button>
                   <button type="button" data-status="Off Day" class="att-pill status-pill-offday ${st === 'Off Day' ? 'active' : ''} px-2.5 py-1 text-xs font-semibold text-slate-600 border-l border-slate-200 hover:bg-slate-100 cursor-pointer">Off Day</button>
                 </div>
               </td>
@@ -1455,14 +1455,14 @@
           const st = draftAttendance[s.id];
           if (st === 'Present') p++;
           else if (st === 'Absent') a++;
-          else if (st === 'Late') l++;
+          else if (st === 'Leave' || st === 'Late') l++;
           else if (st === 'Off Day') o++;
         });
         document.getElementById('attSummaryBar').innerHTML = `
           <span class="text-slate-700">Batch Total: <strong>${batchStudents.length}</strong></span>
           <span class="text-emerald-700">Present: <strong>${p}</strong></span>
           <span class="text-rose-600">Absent: <strong>${a}</strong></span>
-          <span class="text-amber-600">Late: <strong>${l}</strong></span>
+          <span class="text-amber-600">Leave: <strong>${l}</strong></span>
           <span class="text-slate-600">Off Day: <strong>${o}</strong></span>
           <span class="text-teal-700">Homework Yes: <strong>${batchStudents.filter((s) => draftHomework[s.id] === 'Yes').length}</strong></span>
         `;
@@ -1848,7 +1848,7 @@
             const hw = state.homework && state.homework[d] && state.homework[d][s.id] ? state.homework[d][s.id] : '';
             if (st === 'Present') present++;
             else if (st === 'Absent') absent++;
-            else if (st === 'Late') late++;
+            else if (st === 'Leave' || st === 'Late') late++;
             else if (st === 'Off Day') offDay++;
             if (st && st !== 'Off Day') {
               if (hw === 'Yes') { hwYes++; hwTotal++; }
@@ -1864,7 +1864,7 @@
 
         const totalWorkingDays = dates.filter((d) => {
           const rec = state.attendance[d] || {};
-          return Array.from(stuIds).some((id) => rec[id] === 'Present' || rec[id] === 'Absent' || rec[id] === 'Late');
+          return Array.from(stuIds).some((id) => rec[id] === 'Present' || rec[id] === 'Absent' || rec[id] === 'Leave' || rec[id] === 'Late');
         }).length;
 
         return { dates, rows, totalWorkingDays };
@@ -1939,6 +1939,7 @@
         const badgeMap = {
           'Present': '<span class="inline-block w-5 text-center rounded bg-emerald-50 text-emerald-700 font-bold text-[11px]">P</span>',
           'Absent': '<span class="inline-block w-5 text-center rounded bg-rose-50 text-rose-700 font-bold text-[11px]">A</span>',
+          'Leave': '<span class="inline-block w-5 text-center rounded bg-amber-50 text-amber-700 font-bold text-[11px]">L</span>',
           'Late': '<span class="inline-block w-5 text-center rounded bg-amber-50 text-amber-700 font-bold text-[11px]">L</span>',
           'Off Day': '<span class="inline-block w-5 text-center rounded bg-slate-100 text-slate-500 font-bold text-[11px]">O</span>'
         };
@@ -1987,7 +1988,7 @@
         const grp = document.getElementById('attGroupSelect').value || 'ALL';
         const month = document.getElementById('attMonthInput').value || CURRENT_MONTH;
         const { dates, rows } = getMonthlyAttendanceData(cls, sub, grp, month);
-        const header = ['Roll', 'Student Name', ...dates, 'Present', 'Absent', 'Late', 'Off Day', 'Working Days', 'HW Yes', 'HW Total', 'Attendance %'];
+        const header = ['Roll', 'Student Name', ...dates, 'Present', 'Absent', 'Leave', 'Off Day', 'Working Days', 'HW Yes', 'HW Total', 'Attendance %'];
         const csvRows = [header];
         rows.forEach((r) => {
           csvRows.push([
@@ -2661,7 +2662,7 @@
         const month = document.getElementById('resMonthInput').value || CURRENT_MONTH;
         const attWeight = Math.max(0, Number(document.getElementById('resAttWeightInput').value) || 0);
         const { monthExams, totalMax, weight, combinedMax, rows } = getCombinedReportData(cls, sub, grp, month, attWeight);
-        const header = ['Roll', 'Student Name', 'Exams Taken', `Exam Total (/${totalMax})`, 'Exam %', 'Present/Late', 'Working Days', 'Attendance %', 'HW Yes', 'HW Total'];
+        const header = ['Roll', 'Student Name', 'Exams Taken', `Exam Total (/${totalMax})`, 'Exam %', 'Present/Leave', 'Working Days', 'Attendance %', 'HW Yes', 'HW Total'];
         if (weight > 0) header.push(`Att Marks (/${weight})`, `Combined Total (/${combinedMax})`, 'Combined %');
         header.push('Grade', 'Merit');
         const csvRows = [header];
