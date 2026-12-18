@@ -51,10 +51,15 @@
       color: #ffffff;
       border-color: #e11d48;
     }
+    .print-only { display: none; }
     @media print {
       .no-print { display: none !important; }
-      body { background: #ffffff; }
-      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      .print-only { display: block !important; }
+      body { background: #ffffff; padding-bottom: 0 !important; }
+      main { padding: 0 !important; max-width: 100% !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; border-radius: 8px !important; }
+      .print-card table { font-size: 11px !important; }
+      .print-card th, .print-card td { padding: 6px 8px !important; }
     }
   </style>
 </head>
@@ -183,7 +188,14 @@
 
     <!-- TAB 2: ATTENDANCE -->
     <section id="tab-attendance" class="tab-panel hidden space-y-5">
-      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="inline-flex rounded-xl bg-white border border-slate-200 p-1 shadow-sm">
+          <button type="button" id="btnAttModeSingle" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-[#0f4c5c] text-white cursor-pointer">Single Day Attendance</button>
+          <button type="button" id="btnAttModeMonthly" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Monthly Consolidated Attendance</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm no-print">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div class="flex flex-wrap items-end gap-3">
             <div>
@@ -195,23 +207,40 @@
               <select id="attSubSelect" class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]"></select>
             </div>
             <div>
+              <label for="attGroupSelect" class="block text-xs font-semibold text-slate-600 mb-1">Group</label>
+              <select id="attGroupSelect" class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]">
+                <option value="ALL">All Groups</option>
+                <option value="Science">Science</option>
+                <option value="Humanities">Humanities</option>
+                <option value="Business Studies">Business Studies</option>
+              </select>
+            </div>
+            <div id="attSingleControls">
               <label for="attDateInput" class="block text-xs font-semibold text-slate-600 mb-1">Attendance Date</label>
               <input id="attDateInput" type="date" class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
             </div>
+            <div id="attMonthlyControls" class="hidden">
+              <label for="attMonthInput" class="block text-xs font-semibold text-slate-600 mb-1">Select Month</label>
+              <input id="attMonthInput" type="month" class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+            </div>
           </div>
-          <div class="flex flex-wrap gap-2">
+          <div id="attSingleActions" class="flex flex-wrap gap-2">
             <button type="button" id="btnMarkAllPresent" class="px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-semibold cursor-pointer">Mark All Present</button>
             <button type="button" id="btnMarkAllAbsent" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold cursor-pointer">Mark All Absent</button>
             <button type="button" id="btnMarkOffDay" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold cursor-pointer">Off Day</button>
             <button type="button" id="btnSaveAttendance" class="px-4 py-2 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-xs sm:text-sm font-semibold cursor-pointer">Save Attendance</button>
             <button type="button" id="btnExportAttCsv" class="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold cursor-pointer">Export CSV</button>
           </div>
+          <div id="attMonthlyActions" class="hidden flex flex-wrap gap-2">
+            <button type="button" id="btnExportMonthlyAttCsv" class="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold cursor-pointer">Export CSV</button>
+            <button type="button" id="btnPrintMonthlyAtt" class="px-4 py-2 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-xs sm:text-sm font-semibold cursor-pointer">Print Monthly Sheet</button>
+          </div>
         </div>
 
         <div id="attSummaryBar" class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-4 text-sm font-medium"></div>
       </div>
 
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div id="attSingleCard" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden print-card">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-600">
@@ -227,6 +256,23 @@
             </thead>
             <tbody id="attTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
+        </div>
+      </div>
+
+      <div id="attMonthlyCard" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div id="attMonthlyHeader" class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 text-sm"></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead id="attMonthlyHead" class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-600"></thead>
+            <tbody id="attMonthlyBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div class="px-5 py-2.5 bg-slate-50/70 border-t border-slate-200 text-[11px] text-slate-500 flex flex-wrap gap-x-4 gap-y-1">
+          <span><strong class="text-emerald-700">P</strong> = Present</span>
+          <span><strong class="text-rose-700">A</strong> = Absent</span>
+          <span><strong class="text-amber-700">L</strong> = Late</span>
+          <span><strong class="text-slate-600">O</strong> = Off Day</span>
+          <span><strong>-</strong> = Not Recorded</span>
         </div>
       </div>
     </section>
@@ -282,14 +328,15 @@
 
     <!-- TAB 4: RESULTS & EXAMS -->
     <section id="tab-results" class="tab-panel hidden space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex rounded-xl bg-white border border-slate-200 p-1 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="inline-flex flex-wrap rounded-xl bg-white border border-slate-200 p-1 shadow-sm gap-1">
           <button type="button" id="btnResModeSingle" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-[#0f4c5c] text-white cursor-pointer">Single Exam Sheet</button>
           <button type="button" id="btnResModeMonthly" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Monthly Consolidated Result</button>
+          <button type="button" id="btnResModeCombined" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Exam + Attendance Report</button>
         </div>
       </div>
 
-      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col lg:flex-row lg:items-end justify-between gap-4 no-print">
         <div class="flex flex-wrap items-end gap-3">
           <div>
             <label for="resClassSelect" class="block text-xs font-semibold text-slate-600 mb-1">Select Class</label>
@@ -321,6 +368,10 @@
               <label for="resMonthInput" class="block text-xs font-semibold text-slate-600 mb-1">Select Month</label>
               <input id="resMonthInput" type="month" class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
             </div>
+            <div id="resCombinedWeightWrap" class="hidden">
+              <label for="resAttWeightInput" class="block text-xs font-semibold text-slate-600 mb-1">Att. Bonus Marks (Optional)</label>
+              <input id="resAttWeightInput" type="number" min="0" max="200" value="0" class="w-28 px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" placeholder="0" />
+            </div>
           </div>
         </div>
         <div id="resSingleActions" class="flex gap-2">
@@ -330,6 +381,10 @@
         <div id="resMonthlyActions" class="hidden flex gap-2">
           <button type="button" id="btnExportMonthlyResCsv" class="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold cursor-pointer">Export CSV</button>
           <button type="button" id="btnPrintMonthlyRes" class="px-4 py-2 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-sm font-semibold cursor-pointer">Print Monthly Sheet</button>
+        </div>
+        <div id="resCombinedActions" class="hidden flex gap-2">
+          <button type="button" id="btnExportCombinedCsv" class="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold cursor-pointer">Export CSV</button>
+          <button type="button" id="btnPrintCombined" class="px-4 py-2 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-sm font-semibold cursor-pointer">Print Combined Report</button>
         </div>
       </div>
 
@@ -359,6 +414,21 @@
             <thead id="resMonthlyHead" class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-600"></thead>
             <tbody id="resMonthlyBody" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
+        </div>
+      </div>
+
+      <div id="resCombinedCard" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div id="resCombinedPrintBanner" class="print-only px-5 pt-4 pb-2 border-b border-slate-200 text-center"></div>
+        <div id="resCombinedHeader" class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 text-sm"></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead id="resCombinedHead" class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-600"></thead>
+            <tbody id="resCombinedBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div class="print-only px-8 pt-10 pb-6 flex justify-between text-xs font-semibold text-slate-700">
+          <div class="border-t border-slate-400 pt-1.5 px-4">Guardian Signature</div>
+          <div class="border-t border-slate-400 pt-1.5 px-4">Teacher / Principal Signature</div>
         </div>
       </div>
     </section>
@@ -1210,9 +1280,9 @@
           panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
         });
         if (tabName === 'dashboard') renderDashboard();
-        if (tabName === 'attendance') renderAttendance();
+        if (tabName === 'attendance') { if (attMode === 'monthly') renderMonthlyAttendance(); else renderAttendance(); }
         if (tabName === 'students') renderStudents();
-        if (tabName === 'results') renderResults();
+        if (tabName === 'results') { if (resMode === 'monthly') renderMonthlyConsolidated(); else if (resMode === 'combined') renderCombinedReport(); else renderResults(); }
         if (tabName === 'fees') renderFees();
         if (tabName === 'notes') renderNotes();
         if (tabName === 'courses') renderCourses();
@@ -1321,9 +1391,10 @@
       function renderAttendance() {
         const cls = document.getElementById('attClassSelect').value || state.settings.classes[0];
         const sub = document.getElementById('attSubSelect').value || 'ALL';
+        const grp = document.getElementById('attGroupSelect').value || 'ALL';
         const dateStr = document.getElementById('attDateInput').value || TODAY_STR;
         const batchStudents = state.students.filter((s) => {
-          return s.className === cls && (sub === 'ALL' || (s.subfolder || '') === sub);
+          return s.className === cls && (sub === 'ALL' || (s.subfolder || '') === sub) && (grp === 'ALL' || (s.group || '') === grp);
         }).sort((a, b) => a.roll - b.roll);
         const savedForDate = state.attendance[dateStr] || {};
         const savedHwForDate = (state.homework && state.homework[dateStr]) || {};
@@ -1754,13 +1825,187 @@
         showToast(`Sub-folder "${subName}" removed.`);
       });
 
+      // Attendance mode & monthly consolidated helpers
+      let attMode = 'single';
+
+      function getFilteredAttStudents(cls, sub, grp) {
+        return state.students
+          .filter((s) => s.className === cls && (sub === 'ALL' || (s.subfolder || '') === sub) && (grp === 'ALL' || (s.group || '') === grp))
+          .sort((a, b) => a.roll - b.roll);
+      }
+
+      function getMonthlyAttendanceData(cls, sub, grp, month) {
+        const batchStudents = getFilteredAttStudents(cls, sub, grp);
+        const stuIds = new Set(batchStudents.map((s) => s.id));
+        const dates = Object.keys(state.attendance || {})
+          .filter((d) => d.startsWith(month) && batchStudents.some((s) => state.attendance[d] && state.attendance[d][s.id] !== undefined))
+          .sort();
+
+        const rows = batchStudents.map((s) => {
+          let present = 0, absent = 0, late = 0, offDay = 0, hwYes = 0, hwTotal = 0;
+          const byDate = dates.map((d) => {
+            const st = state.attendance[d] && state.attendance[d][s.id] ? state.attendance[d][s.id] : '';
+            const hw = state.homework && state.homework[d] && state.homework[d][s.id] ? state.homework[d][s.id] : '';
+            if (st === 'Present') present++;
+            else if (st === 'Absent') absent++;
+            else if (st === 'Late') late++;
+            else if (st === 'Off Day') offDay++;
+            if (st && st !== 'Off Day') {
+              if (hw === 'Yes') { hwYes++; hwTotal++; }
+              else if (hw === 'No') { hwTotal++; }
+            }
+            return { date: d, status: st, hw };
+          });
+          const workingDays = present + absent + late;
+          const attended = present + late;
+          const pct = workingDays > 0 ? Math.round((attended / workingDays) * 100) : 0;
+          return { student: s, byDate, present, absent, late, offDay, workingDays, attended, pct, hwYes, hwTotal };
+        });
+
+        const totalWorkingDays = dates.filter((d) => {
+          const rec = state.attendance[d] || {};
+          return Array.from(stuIds).some((id) => rec[id] === 'Present' || rec[id] === 'Absent' || rec[id] === 'Late');
+        }).length;
+
+        return { dates, rows, totalWorkingDays };
+      }
+
+      function setAttendanceMode(mode) {
+        attMode = mode;
+        const isMonthly = mode === 'monthly';
+        document.getElementById('btnAttModeSingle').className = isMonthly
+          ? 'px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer'
+          : 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-[#0f4c5c] text-white cursor-pointer';
+        document.getElementById('btnAttModeMonthly').className = isMonthly
+          ? 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-[#0f4c5c] text-white cursor-pointer'
+          : 'px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer';
+
+        document.getElementById('attSingleControls').classList.toggle('hidden', isMonthly);
+        document.getElementById('attSingleActions').classList.toggle('hidden', isMonthly);
+        document.getElementById('attSummaryBar').classList.toggle('hidden', isMonthly);
+        document.getElementById('attSingleCard').classList.toggle('hidden', isMonthly);
+        document.getElementById('attSingleCard').classList.toggle('print-card', !isMonthly);
+
+        document.getElementById('attMonthlyControls').classList.toggle('hidden', !isMonthly);
+        document.getElementById('attMonthlyActions').classList.toggle('hidden', !isMonthly);
+        document.getElementById('attMonthlyCard').classList.toggle('hidden', !isMonthly);
+        document.getElementById('attMonthlyCard').classList.toggle('print-card', isMonthly);
+
+        if (isMonthly) renderMonthlyAttendance();
+        else renderAttendance();
+      }
+
+      function renderMonthlyAttendance() {
+        const cls = document.getElementById('attClassSelect').value || state.settings.classes[0];
+        const sub = document.getElementById('attSubSelect').value || 'ALL';
+        const grp = document.getElementById('attGroupSelect').value || 'ALL';
+        const month = document.getElementById('attMonthInput').value || CURRENT_MONTH;
+        const { dates, rows, totalWorkingDays } = getMonthlyAttendanceData(cls, sub, grp, month);
+
+        document.getElementById('attMonthlyHeader').innerHTML = `
+          <div><strong>Monthly Consolidated Attendance</strong> &bull; ${cls}${sub !== 'ALL' ? ' (' + sub + ')' : ''}${grp !== 'ALL' ? ' &bull; ' + grp : ''}</div>
+          <div class="text-slate-600">Month: <strong>${month}</strong> &bull; Recorded Days: <strong>${dates.length}</strong> &bull; Working Days: <strong>${totalWorkingDays}</strong></div>
+        `;
+
+        const headEl = document.getElementById('attMonthlyHead');
+        const bodyEl = document.getElementById('attMonthlyBody');
+
+        if (dates.length === 0) {
+          headEl.innerHTML = '<tr><th class="py-3 px-4">Roll</th><th class="py-3 px-4">Student Name</th><th class="py-3 px-4">Status</th></tr>';
+          bodyEl.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-slate-500">No attendance recorded for ${cls}${sub !== 'ALL' ? ' (' + sub + ')' : ''} in ${month}.</td></tr>`;
+          return;
+        }
+
+        const dateCols = dates.map((d) => `<th class="py-2.5 px-1.5 text-center text-[11px] font-semibold whitespace-nowrap">${d.slice(8, 10)}</th>`).join('');
+        headEl.innerHTML = `
+          <tr>
+            <th class="py-3 px-3">Roll</th>
+            <th class="py-3 px-3">Student Name</th>
+            ${dateCols}
+            <th class="py-3 px-2 text-center text-emerald-700">P</th>
+            <th class="py-3 px-2 text-center text-rose-700">A</th>
+            <th class="py-3 px-2 text-center text-amber-700">L</th>
+            <th class="py-3 px-2 text-center text-slate-600">O</th>
+            <th class="py-3 px-2 text-center">HW</th>
+            <th class="py-3 px-3 text-center">Att %</th>
+          </tr>
+        `;
+
+        if (rows.length === 0) {
+          bodyEl.innerHTML = `<tr><td colspan="${8 + dates.length}" class="py-8 text-center text-slate-500">No students found in this selection.</td></tr>`;
+          return;
+        }
+
+        const badgeMap = {
+          'Present': '<span class="inline-block w-5 text-center rounded bg-emerald-50 text-emerald-700 font-bold text-[11px]">P</span>',
+          'Absent': '<span class="inline-block w-5 text-center rounded bg-rose-50 text-rose-700 font-bold text-[11px]">A</span>',
+          'Late': '<span class="inline-block w-5 text-center rounded bg-amber-50 text-amber-700 font-bold text-[11px]">L</span>',
+          'Off Day': '<span class="inline-block w-5 text-center rounded bg-slate-100 text-slate-500 font-bold text-[11px]">O</span>'
+        };
+
+        bodyEl.innerHTML = rows.map((r) => {
+          const dayCells = r.byDate.map((cell) => `<td class="py-2.5 px-1 text-center">${badgeMap[cell.status] || '<span class="text-slate-300">-</span>'}</td>`).join('');
+          const pctCls = r.workingDays === 0 ? 'bg-slate-100 text-slate-500' : (r.pct >= 75 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700');
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-2.5 px-3 font-bold text-slate-700">${r.student.roll}</td>
+              <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">${r.student.name}</td>
+              ${dayCells}
+              <td class="py-2.5 px-2 text-center font-semibold text-emerald-700">${r.present}</td>
+              <td class="py-2.5 px-2 text-center font-semibold text-rose-700">${r.absent}</td>
+              <td class="py-2.5 px-2 text-center font-semibold text-amber-700">${r.late}</td>
+              <td class="py-2.5 px-2 text-center font-semibold text-slate-500">${r.offDay}</td>
+              <td class="py-2.5 px-2 text-center text-xs font-semibold text-slate-600">${r.hwTotal > 0 ? r.hwYes + '/' + r.hwTotal : '-'}</td>
+              <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${pctCls}">${r.workingDays > 0 ? r.pct + '%' : '-'}</span></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
       // Attendance events
+      document.getElementById('btnAttModeSingle').addEventListener('click', () => setAttendanceMode('single'));
+      document.getElementById('btnAttModeMonthly').addEventListener('click', () => setAttendanceMode('monthly'));
       document.getElementById('attClassSelect').addEventListener('change', () => {
         populateSubfolderSelect(document.getElementById('attSubSelect'), document.getElementById('attClassSelect').value, true);
-        renderAttendance();
+        if (attMode === 'monthly') renderMonthlyAttendance();
+        else renderAttendance();
       });
-      document.getElementById('attSubSelect').addEventListener('change', renderAttendance);
+      document.getElementById('attSubSelect').addEventListener('change', () => {
+        if (attMode === 'monthly') renderMonthlyAttendance();
+        else renderAttendance();
+      });
+      document.getElementById('attGroupSelect').addEventListener('change', () => {
+        if (attMode === 'monthly') renderMonthlyAttendance();
+        else renderAttendance();
+      });
       document.getElementById('attDateInput').addEventListener('change', renderAttendance);
+      document.getElementById('attMonthInput').addEventListener('change', renderMonthlyAttendance);
+      document.getElementById('btnPrintMonthlyAtt').addEventListener('click', () => window.print());
+      document.getElementById('btnExportMonthlyAttCsv').addEventListener('click', () => {
+        const cls = document.getElementById('attClassSelect').value || state.settings.classes[0];
+        const sub = document.getElementById('attSubSelect').value || 'ALL';
+        const grp = document.getElementById('attGroupSelect').value || 'ALL';
+        const month = document.getElementById('attMonthInput').value || CURRENT_MONTH;
+        const { dates, rows } = getMonthlyAttendanceData(cls, sub, grp, month);
+        const header = ['Roll', 'Student Name', ...dates, 'Present', 'Absent', 'Late', 'Off Day', 'Working Days', 'HW Yes', 'HW Total', 'Attendance %'];
+        const csvRows = [header];
+        rows.forEach((r) => {
+          csvRows.push([
+            r.student.roll,
+            r.student.name,
+            ...r.byDate.map((c) => c.status ? c.status[0] : '-'),
+            r.present,
+            r.absent,
+            r.late,
+            r.offDay,
+            r.workingDays,
+            r.hwYes,
+            r.hwTotal,
+            r.workingDays > 0 ? r.pct + '%' : '-'
+          ]);
+        });
+        downloadCsv(`Monthly_Attendance_${cls.replace(/\s+/g, '_')}_${month}.csv`, csvRows);
+      });
 
       document.getElementById('attTableBody').addEventListener('click', (e) => {
         const btn = e.target.closest('.att-pill');
@@ -2155,25 +2400,34 @@
 
       function setResultsMode(mode) {
         resMode = mode;
+        const isSingle = mode === 'single';
         const isMonthly = mode === 'monthly';
-        document.getElementById('btnResModeSingle').className = isMonthly
-          ? 'px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer'
-          : 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-[#0f4c5c] text-white cursor-pointer';
-        document.getElementById('btnResModeMonthly').className = isMonthly
-          ? 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-[#0f4c5c] text-white cursor-pointer'
-          : 'px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer';
+        const isCombined = mode === 'combined';
 
-        document.getElementById('resSingleControls').classList.toggle('hidden', isMonthly);
-        document.getElementById('resSingleActions').classList.toggle('hidden', isMonthly);
-        document.getElementById('resSingleCard').classList.toggle('hidden', isMonthly);
-        document.getElementById('resSingleCard').classList.toggle('print-card', !isMonthly);
+        const activeBtn = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-[#0f4c5c] text-white cursor-pointer';
+        const idleBtn = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer';
+        document.getElementById('btnResModeSingle').className = isSingle ? activeBtn : idleBtn;
+        document.getElementById('btnResModeMonthly').className = isMonthly ? activeBtn : idleBtn;
+        document.getElementById('btnResModeCombined').className = isCombined ? activeBtn : idleBtn;
 
-        document.getElementById('resMonthlyControls').classList.toggle('hidden', !isMonthly);
+        document.getElementById('resSingleControls').classList.toggle('hidden', !isSingle);
+        document.getElementById('resSingleActions').classList.toggle('hidden', !isSingle);
+        document.getElementById('resSingleCard').classList.toggle('hidden', !isSingle);
+        document.getElementById('resSingleCard').classList.toggle('print-card', isSingle);
+
+        document.getElementById('resMonthlyControls').classList.toggle('hidden', isSingle);
+        document.getElementById('resCombinedWeightWrap').classList.toggle('hidden', !isCombined);
+
         document.getElementById('resMonthlyActions').classList.toggle('hidden', !isMonthly);
         document.getElementById('resMonthlyCard').classList.toggle('hidden', !isMonthly);
         document.getElementById('resMonthlyCard').classList.toggle('print-card', isMonthly);
 
+        document.getElementById('resCombinedActions').classList.toggle('hidden', !isCombined);
+        document.getElementById('resCombinedCard').classList.toggle('hidden', !isCombined);
+        document.getElementById('resCombinedCard').classList.toggle('print-card', isCombined);
+
         if (isMonthly) renderMonthlyConsolidated();
+        else if (isCombined) renderCombinedReport();
         else renderResults();
       }
 
@@ -2273,10 +2527,163 @@
         }).join('');
       }
 
+      function getCombinedReportData(cls, sub, grp, month, attWeight) {
+        const resData = getMonthlyConsolidatedData(cls, sub, grp, month);
+        const attData = getMonthlyAttendanceData(cls, sub, grp, month);
+        const attMap = new Map(attData.rows.map((r) => [r.student.id, r]));
+        const weight = Math.max(0, Number(attWeight) || 0);
+        const combinedMax = resData.totalMax + weight;
+
+        const rows = resData.rows.map((rr) => {
+          const ar = attMap.get(rr.student.id) || { present: 0, absent: 0, late: 0, offDay: 0, workingDays: 0, attended: 0, pct: 0, hwYes: 0, hwTotal: 0 };
+          const attMarks = weight > 0 && ar.workingDays > 0 ? Math.round((ar.pct / 100) * weight) : 0;
+          const hasData = rr.examsTaken > 0 || (weight > 0 && ar.workingDays > 0);
+          const combinedTotal = rr.totalObtained + attMarks;
+          const combinedPct = combinedMax > 0 && hasData ? Math.round((combinedTotal / combinedMax) * 100) : 0;
+          const { grade, pass } = hasData ? getGrade(combinedPct) : { grade: '-', pass: true };
+          return {
+            student: rr.student,
+            examsTaken: rr.examsTaken,
+            examTotal: rr.totalObtained,
+            examPct: rr.pct,
+            att: ar,
+            attMarks,
+            combinedTotal,
+            combinedPct,
+            hasData,
+            grade,
+            pass
+          };
+        });
+
+        const uniqueTotals = Array.from(new Set(rows.filter((r) => r.hasData).map((r) => r.combinedTotal))).sort((a, b) => b - a);
+        rows.forEach((r) => {
+          if (!r.hasData) r.rank = '-';
+          else {
+            const pos = uniqueTotals.indexOf(r.combinedTotal) + 1;
+            const suf = pos % 100 >= 11 && pos % 100 <= 13 ? 'th' : (pos % 10 === 1 ? 'st' : (pos % 10 === 2 ? 'nd' : (pos % 10 === 3 ? 'rd' : 'th')));
+            r.rank = `${pos}${suf}`;
+          }
+        });
+
+        return {
+          monthExams: resData.monthExams,
+          totalMax: resData.totalMax,
+          totalWorkingDays: attData.totalWorkingDays,
+          weight,
+          combinedMax,
+          rows
+        };
+      }
+
+      function renderCombinedReport() {
+        const cls = document.getElementById('resClassSelect').value || state.settings.classes[0];
+        const sub = document.getElementById('resSubSelect').value || 'ALL';
+        const grp = document.getElementById('resGroupSelect').value || 'ALL';
+        const month = document.getElementById('resMonthInput').value || CURRENT_MONTH;
+        const attWeight = Math.max(0, Number(document.getElementById('resAttWeightInput').value) || 0);
+        const { monthExams, totalMax, totalWorkingDays, weight, combinedMax, rows } = getCombinedReportData(cls, sub, grp, month, attWeight);
+
+        document.getElementById('resCombinedPrintBanner').innerHTML = `
+          <div class="text-lg font-extrabold text-[#0f4c5c]">${state.settings.academyName || "Ayan's Academy"}</div>
+          <div class="text-xs text-slate-600 mt-0.5">${state.settings.teacherSubtitle || ''}</div>
+          <div class="text-xs font-semibold text-slate-800 mt-1">Combined Monthly Report (Exam + Attendance) &bull; ${month}</div>
+        `;
+
+        document.getElementById('resCombinedHeader').innerHTML = `
+          <div><strong>Exam + Attendance Combined Report</strong> &bull; ${cls}${sub !== 'ALL' ? ' (' + sub + ')' : ''}${grp !== 'ALL' ? ' &bull; ' + grp : ''}</div>
+          <div class="text-slate-600">Month: <strong>${month}</strong> &bull; Exams: <strong>${monthExams.length}</strong> (/${totalMax}) &bull; Working Days: <strong>${totalWorkingDays}</strong>${weight > 0 ? ' &bull; Att. Marks: <strong>' + weight + '</strong>' : ''}</div>
+        `;
+
+        const headEl = document.getElementById('resCombinedHead');
+        const bodyEl = document.getElementById('resCombinedBody');
+
+        headEl.innerHTML = `
+          <tr>
+            <th class="py-3 px-3">Roll</th>
+            <th class="py-3 px-3">Student Name</th>
+            <th class="py-3 px-3 text-center">Exams</th>
+            <th class="py-3 px-3 text-center">Exam Total${totalMax > 0 ? ' (/' + totalMax + ')' : ''}</th>
+            <th class="py-3 px-3 text-center">Exam %</th>
+            <th class="py-3 px-3 text-center">Present / Days</th>
+            <th class="py-3 px-3 text-center">Att %</th>
+            <th class="py-3 px-3 text-center">HW</th>
+            ${weight > 0 ? `<th class="py-3 px-3 text-center">Att Marks (/${weight})</th><th class="py-3 px-3 text-center">Combined (/${combinedMax})</th>` : ''}
+            <th class="py-3 px-3 text-center">Grade</th>
+            <th class="py-3 px-3 text-center">Merit</th>
+          </tr>
+        `;
+
+        if (rows.length === 0) {
+          bodyEl.innerHTML = `<tr><td colspan="${weight > 0 ? 12 : 10}" class="py-8 text-center text-slate-500">No students found in this selection.</td></tr>`;
+          return;
+        }
+
+        bodyEl.innerHTML = rows.map((r) => {
+          const attPctCls = r.att.workingDays === 0 ? 'bg-slate-100 text-slate-500' : (r.att.pct >= 75 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700');
+          const gradeBadge = !r.hasData
+            ? '<span class="text-slate-400">-</span>'
+            : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${r.pass ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${r.grade}</span>`;
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-3 px-3 font-bold text-slate-700">${r.student.roll}</td>
+              <td class="py-3 px-3 font-semibold text-slate-900 whitespace-nowrap">${r.student.name}</td>
+              <td class="py-3 px-3 text-center text-slate-600">${r.examsTaken}/${monthExams.length}</td>
+              <td class="py-3 px-3 text-center font-bold text-[#0f4c5c]">${r.examsTaken > 0 ? r.examTotal : '-'}</td>
+              <td class="py-3 px-3 text-center font-semibold">${r.examsTaken > 0 ? r.examPct + '%' : '-'}</td>
+              <td class="py-3 px-3 text-center text-slate-700">${r.att.workingDays > 0 ? `${r.att.attended}/${r.att.workingDays}` : '-'}</td>
+              <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${attPctCls}">${r.att.workingDays > 0 ? r.att.pct + '%' : '-'}</span></td>
+              <td class="py-3 px-3 text-center text-xs font-semibold text-slate-600">${r.att.hwTotal > 0 ? `${r.att.hwYes}/${r.att.hwTotal}` : '-'}</td>
+              ${weight > 0 ? `<td class="py-3 px-3 text-center font-semibold text-teal-700">${r.att.workingDays > 0 ? r.attMarks : '-'}</td><td class="py-3 px-3 text-center font-extrabold text-[#0f4c5c]">${r.hasData ? r.combinedTotal : '-'}</td>` : ''}
+              <td class="py-3 px-3 text-center">${gradeBadge}</td>
+              <td class="py-3 px-3 text-center font-bold text-slate-800">${r.rank}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
       document.getElementById('btnResModeSingle').addEventListener('click', () => setResultsMode('single'));
       document.getElementById('btnResModeMonthly').addEventListener('click', () => setResultsMode('monthly'));
-      document.getElementById('resMonthInput').addEventListener('change', renderMonthlyConsolidated);
+      document.getElementById('btnResModeCombined').addEventListener('click', () => setResultsMode('combined'));
+      document.getElementById('resMonthInput').addEventListener('change', () => {
+        if (resMode === 'combined') renderCombinedReport();
+        else renderMonthlyConsolidated();
+      });
+      document.getElementById('resAttWeightInput').addEventListener('input', () => {
+        if (resMode === 'combined') renderCombinedReport();
+      });
       document.getElementById('btnPrintMonthlyRes').addEventListener('click', () => window.print());
+      document.getElementById('btnPrintCombined').addEventListener('click', () => window.print());
+      document.getElementById('btnExportCombinedCsv').addEventListener('click', () => {
+        const cls = document.getElementById('resClassSelect').value || state.settings.classes[0];
+        const sub = document.getElementById('resSubSelect').value || 'ALL';
+        const grp = document.getElementById('resGroupSelect').value || 'ALL';
+        const month = document.getElementById('resMonthInput').value || CURRENT_MONTH;
+        const attWeight = Math.max(0, Number(document.getElementById('resAttWeightInput').value) || 0);
+        const { monthExams, totalMax, weight, combinedMax, rows } = getCombinedReportData(cls, sub, grp, month, attWeight);
+        const header = ['Roll', 'Student Name', 'Exams Taken', `Exam Total (/${totalMax})`, 'Exam %', 'Present/Late', 'Working Days', 'Attendance %', 'HW Yes', 'HW Total'];
+        if (weight > 0) header.push(`Att Marks (/${weight})`, `Combined Total (/${combinedMax})`, 'Combined %');
+        header.push('Grade', 'Merit');
+        const csvRows = [header];
+        rows.forEach((r) => {
+          const line = [
+            r.student.roll,
+            r.student.name,
+            `${r.examsTaken}/${monthExams.length}`,
+            r.examsTaken > 0 ? r.examTotal : '-',
+            r.examsTaken > 0 ? r.examPct + '%' : '-',
+            r.att.attended,
+            r.att.workingDays,
+            r.att.workingDays > 0 ? r.att.pct + '%' : '-',
+            r.att.hwYes,
+            r.att.hwTotal
+          ];
+          if (weight > 0) line.push(r.att.workingDays > 0 ? r.attMarks : '-', r.hasData ? r.combinedTotal : '-', r.hasData ? r.combinedPct + '%' : '-');
+          line.push(r.grade, r.rank);
+          csvRows.push(line);
+        });
+        downloadCsv(`Combined_Report_${cls.replace(/\s+/g, '_')}_${month}.csv`, csvRows);
+      });
       document.getElementById('btnExportMonthlyResCsv').addEventListener('click', () => {
         const cls = document.getElementById('resClassSelect').value || state.settings.classes[0];
         const sub = document.getElementById('resSubSelect').value || 'ALL';
@@ -2302,14 +2709,17 @@
       document.getElementById('resClassSelect').addEventListener('change', () => {
         populateSubfolderSelect(document.getElementById('resSubSelect'), document.getElementById('resClassSelect').value, true);
         if (resMode === 'monthly') renderMonthlyConsolidated();
+        else if (resMode === 'combined') renderCombinedReport();
         else renderResults();
       });
       document.getElementById('resSubSelect').addEventListener('change', () => {
         if (resMode === 'monthly') renderMonthlyConsolidated();
+        else if (resMode === 'combined') renderCombinedReport();
         else renderResults();
       });
       document.getElementById('resGroupSelect').addEventListener('change', () => {
         if (resMode === 'monthly') renderMonthlyConsolidated();
+        else if (resMode === 'combined') renderCombinedReport();
         else renderResults();
       });
       document.getElementById('resExamSelect').addEventListener('change', renderResults);
@@ -3359,6 +3769,7 @@
       document.getElementById('attDateInput').value = TODAY_STR;
       document.getElementById('feeMonthInput').value = CURRENT_MONTH;
       document.getElementById('resMonthInput').value = CURRENT_MONTH;
+      document.getElementById('attMonthInput').value = CURRENT_MONTH;
       checkSharedStudentHash().then((isShared) => {
         if (!isShared) renderDashboard();
       });
