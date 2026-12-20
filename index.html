@@ -549,6 +549,10 @@
             <select id="lpClassFilter" class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]"></select>
           </div>
           <div>
+            <label for="lpSubFilter" class="block text-xs font-semibold text-slate-600 mb-1">Sub-batch</label>
+            <select id="lpSubFilter" class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]"></select>
+          </div>
+          <div>
             <label for="lpStatusFilter" class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
             <select id="lpStatusFilter" class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]">
               <option value="ALL">All Statuses</option>
@@ -1155,6 +1159,20 @@
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
+              <label for="lpSubfolder" class="text-xs font-semibold text-slate-600">Sub-batch / Section</label>
+              <button type="button" id="btnAddCustomLpSub" class="text-xs font-bold text-[#064e3b] hover:underline cursor-pointer">+ Custom</button>
+            </div>
+            <select id="lpSubfolder" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#064e3b]"></select>
+            <div id="customLpSubWrap" class="hidden mt-1.5 flex items-center gap-1.5">
+              <input id="customLpSubInput" type="text" placeholder="e.g., Morning, Special, Batch A..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-[#064e3b]" />
+              <button type="button" id="btnSaveCustomLpSub" class="px-2.5 py-1.5 rounded-lg bg-[#064e3b] text-white text-xs font-semibold cursor-pointer">Add</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <div class="flex items-center justify-between mb-1">
               <label for="lpSubject" class="text-xs font-semibold text-slate-600">Subject / Paper</label>
               <button type="button" id="btnAddCustomSubject" class="text-xs font-bold text-[#064e3b] hover:underline cursor-pointer">+ Custom</button>
             </div>
@@ -1170,9 +1188,13 @@
               <button type="button" id="btnSaveCustomSub" class="px-2.5 py-1.5 rounded-lg bg-[#064e3b] text-white text-xs font-semibold cursor-pointer">Add</button>
             </div>
           </div>
+          <div>
+            <label for="lpClassNo" class="block text-xs font-semibold text-slate-600 mb-1">Class No.</label>
+            <input id="lpClassNo" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#064e3b]" placeholder="e.g., Class 1 / 5" />
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div class="grid grid-cols-2 gap-3.5">
           <div>
             <label for="lpDate" class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
             <input id="lpDate" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#064e3b]" />
@@ -1187,20 +1209,6 @@
               <option value="Thursday">Thursday</option>
               <option value="Friday">Friday</option>
               <option value="Saturday">Saturday</option>
-            </select>
-          </div>
-          <div>
-            <label for="lpPeriod" class="block text-xs font-semibold text-slate-600 mb-1">Period</label>
-            <select id="lpPeriod" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#064e3b]">
-              <option value="1st Period">1st Period</option>
-              <option value="2nd Period">2nd Period</option>
-              <option value="3rd Period">3rd Period</option>
-              <option value="4th Period">4th Period</option>
-              <option value="5th Period">5th Period</option>
-              <option value="6th Period">6th Period</option>
-              <option value="Morning Batch">Morning Batch</option>
-              <option value="Afternoon Batch">Afternoon Batch</option>
-              <option value="Evening Batch">Evening Batch</option>
             </select>
           </div>
         </div>
@@ -4259,7 +4267,14 @@
         `).join('');
       }
 
+      function refreshLpSubFilter() {
+        const clsFilter = document.getElementById('lpClassFilter').value || 'ALL';
+        const subFilterEl = document.getElementById('lpSubFilter');
+        if (subFilterEl) populateSubfolderSelect(subFilterEl, clsFilter, true);
+      }
+
       function renderDayTracker() {
+        refreshLpSubFilter();
         renderYearlyPlans();
         renderBatchSchedules();
         renderLessonPlans();
@@ -4293,8 +4308,15 @@
         `).join('');
       }
 
+      function formatLpClassNo(val) {
+        const v = String(val || '').trim();
+        if (!v) return '';
+        return /^\d+$/.test(v) ? `Class #${v}` : v;
+      }
+
       function renderLessonPlans() {
         const clsFilter = document.getElementById('lpClassFilter').value || 'ALL';
+        const subFilter = (document.getElementById('lpSubFilter') && document.getElementById('lpSubFilter').value) || 'ALL';
         const stFilter = document.getElementById('lpStatusFilter').value || 'ALL';
         const dtFilter = document.getElementById('lpDateFilter').value || '';
         const q = (document.getElementById('lpSearchInput').value || '').trim().toLowerCase();
@@ -4302,10 +4324,11 @@
         const list = (state.lessonPlans || []).filter((lp) => {
           const normSt = (lp.status === 'Planned' || lp.status === 'In Progress') ? 'Scheduled' : (lp.status || 'Scheduled');
           const matchCls = clsFilter === 'ALL' || lp.className === clsFilter;
+          const matchSub = subFilter === 'ALL' || (lp.subfolder || '') === subFilter;
           const matchSt = stFilter === 'ALL' || normSt === stFilter;
           const matchDt = !dtFilter || lp.date === dtFilter;
-          const matchQ = !q || (lp.title || '').toLowerCase().includes(q) || (lp.subject || '').toLowerCase().includes(q) || (lp.unit || '').toLowerCase().includes(q) || (lp.lessonNo || '').toLowerCase().includes(q) || (lp.topic || '').toLowerCase().includes(q) || (lp.content || '').toLowerCase().includes(q);
-          return matchCls && matchSt && matchDt && matchQ;
+          const matchQ = !q || (lp.title || '').toLowerCase().includes(q) || (lp.subject || '').toLowerCase().includes(q) || (lp.subfolder || '').toLowerCase().includes(q) || (lp.classNo || '').toLowerCase().includes(q) || (lp.unit || '').toLowerCase().includes(q) || (lp.lessonNo || '').toLowerCase().includes(q) || (lp.topic || '').toLowerCase().includes(q) || (lp.content || '').toLowerCase().includes(q);
+          return matchCls && matchSub && matchSt && matchDt && matchQ;
         }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
         const grid = document.getElementById('lessonPlanGrid');
@@ -4323,13 +4346,15 @@
         grid.innerHTML = list.map((lp) => {
           const normSt = (lp.status === 'Planned' || lp.status === 'In Progress') ? 'Scheduled' : (lp.status || 'Scheduled');
           const unitLine = [lp.unit, lp.lessonNo].filter(Boolean).join(' • ');
-          const subLine = [lp.subject, lp.period].filter(Boolean).join(' • ');
+          const classNoLabel = lp.classNo ? formatLpClassNo(lp.classNo) : (lp.period || '');
+          const subLine = [lp.subject, classNoLabel].filter(Boolean).join(' • ');
+          const clsLabel = lp.subfolder ? `${lp.className} (${lp.subfolder})` : lp.className;
           return `
           <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusStyle[normSt] || statusStyle['Scheduled']}">${normSt}</span>
-                <span class="text-xs font-medium text-slate-400">${lp.className} &bull; ${lp.day ? lp.day.slice(0,3) + ', ' : ''}${lp.date}</span>
+                <span class="text-xs font-medium text-slate-400">${clsLabel} &bull; ${lp.day ? lp.day.slice(0,3) + ', ' : ''}${lp.date}</span>
               </div>
               ${subLine ? `<p class="text-[11px] font-bold text-[#064e3b] mb-0.5">${subLine}</p>` : ''}
               <h4 class="text-base font-bold text-slate-900 mb-0.5">${lp.title}</h4>
@@ -4353,7 +4378,11 @@
       }
 
       document.getElementById('ypClassFilter').addEventListener('change', renderYearlyPlans);
-      document.getElementById('lpClassFilter').addEventListener('change', renderLessonPlans);
+      document.getElementById('lpClassFilter').addEventListener('change', () => {
+        refreshLpSubFilter();
+        renderLessonPlans();
+      });
+      document.getElementById('lpSubFilter').addEventListener('change', renderLessonPlans);
       document.getElementById('lpStatusFilter').addEventListener('change', renderLessonPlans);
       document.getElementById('lpDateFilter').addEventListener('change', renderLessonPlans);
       document.getElementById('lpSearchInput').addEventListener('input', renderLessonPlans);
@@ -4563,6 +4592,39 @@
         }
       });
 
+      document.getElementById('lpClass').addEventListener('change', () => {
+        const cls = document.getElementById('lpClass').value;
+        populateSubfolderSelect(document.getElementById('lpSubfolder'), cls, false);
+      });
+
+      document.getElementById('btnAddCustomLpSub').addEventListener('click', () => {
+        const wrap = document.getElementById('customLpSubWrap');
+        wrap.classList.toggle('hidden');
+        if (!wrap.classList.contains('hidden')) {
+          document.getElementById('customLpSubInput').focus();
+        }
+      });
+
+      document.getElementById('btnSaveCustomLpSub').addEventListener('click', () => {
+        const inp = document.getElementById('customLpSubInput');
+        const val = inp.value.trim();
+        const cls = document.getElementById('lpClass').value;
+        if (!val || !cls) return;
+        if (!state.subfolders || typeof state.subfolders !== 'object') state.subfolders = {};
+        if (!Array.isArray(state.subfolders[cls])) state.subfolders[cls] = [];
+        if (!state.subfolders[cls].includes(val)) {
+          state.subfolders[cls].push(val);
+          saveState();
+        }
+        const subSel = document.getElementById('lpSubfolder');
+        populateSubfolderSelect(subSel, cls, false);
+        subSel.value = val;
+        refreshLpSubFilter();
+        inp.value = '';
+        document.getElementById('customLpSubWrap').classList.add('hidden');
+        showToast(`Added "${val}" to ${cls} sub-batches.`);
+      });
+
       document.getElementById('btnAddCustomSubject').addEventListener('click', () => {
         const wrap = document.getElementById('customSubWrap');
         wrap.classList.toggle('hidden');
@@ -4684,13 +4746,24 @@
       function openEditLessonPlan(lp) {
         document.getElementById('modalLpTitle').textContent = 'Edit Lesson';
         document.getElementById('lpEditId').value = lp.id;
-        document.getElementById('lpClass').value = lp.className || state.settings.classes[0];
+        const editCls = lp.className || state.settings.classes[0];
+        document.getElementById('lpClass').value = editCls;
+        const subSel = document.getElementById('lpSubfolder');
+        populateSubfolderSelect(subSel, editCls, false);
+        if (lp.subfolder && !Array.from(subSel.options).some((o) => o.value === lp.subfolder)) {
+          const opt = document.createElement('option');
+          opt.value = lp.subfolder;
+          opt.textContent = lp.subfolder;
+          subSel.appendChild(opt);
+        }
+        subSel.value = lp.subfolder || '';
+        document.getElementById('customLpSubWrap').classList.add('hidden');
         populateLpSubjects(lp.subject || 'English 1st Paper');
+        document.getElementById('lpClassNo').value = lp.classNo || '';
         const dt = lp.date || TODAY_STR;
         document.getElementById('lpDate').value = dt;
         const dObj = new Date(dt + 'T00:00:00');
         document.getElementById('lpDay').value = lp.day || (!isNaN(dObj.getTime()) ? DAY_NAMES[dObj.getDay()] : 'Sunday');
-        document.getElementById('lpPeriod').value = lp.period || '1st Period';
         document.getElementById('lpUnit').value = lp.unit || '';
         document.getElementById('lpLessonNo').value = lp.lessonNo || '';
         document.getElementById('lpTitle').value = lp.title || '';
@@ -4716,15 +4789,23 @@
         document.getElementById('lpEditId').value = '';
         document.getElementById('formLessonPlan').reset();
         populateLpSubjects('English 1st Paper');
+        document.getElementById('lpClassNo').value = '';
+        document.getElementById('customLpSubWrap').classList.add('hidden');
         const dt = document.getElementById('lpDateFilter').value || TODAY_STR;
         document.getElementById('lpDate').value = dt;
         const dObj = new Date(dt + 'T00:00:00');
         document.getElementById('lpDay').value = !isNaN(dObj.getTime()) ? DAY_NAMES[dObj.getDay()] : 'Sunday';
-        document.getElementById('lpPeriod').value = '1st Period';
         setLpStatusUI('Scheduled');
         document.getElementById('btnLpModalDelete').classList.add('hidden');
         const activeCls = document.getElementById('lpClassFilter').value;
         if (activeCls !== 'ALL') document.getElementById('lpClass').value = activeCls;
+        const chosenCls = document.getElementById('lpClass').value;
+        const subSel = document.getElementById('lpSubfolder');
+        populateSubfolderSelect(subSel, chosenCls, false);
+        const activeSub = (document.getElementById('lpSubFilter') && document.getElementById('lpSubFilter').value) || 'ALL';
+        if (activeSub !== 'ALL' && Array.from(subSel.options).some((o) => o.value === activeSub)) {
+          subSel.value = activeSub;
+        }
         pendingLpAttachment = null;
         document.getElementById('lpFileStatus').classList.add('hidden');
         const m = document.getElementById('modalLessonPlan');
@@ -4756,10 +4837,11 @@
         const payload = {
           title: document.getElementById('lpTitle').value.trim(),
           className: document.getElementById('lpClass').value,
+          subfolder: document.getElementById('lpSubfolder').value || '',
           subject: document.getElementById('lpSubject').value,
+          classNo: document.getElementById('lpClassNo').value.trim(),
           date: document.getElementById('lpDate').value || TODAY_STR,
           day: document.getElementById('lpDay').value,
-          period: document.getElementById('lpPeriod').value,
           unit: document.getElementById('lpUnit').value.trim(),
           lessonNo: document.getElementById('lpLessonNo').value.trim(),
           status: document.getElementById('lpStatus').value || 'Scheduled',
@@ -4801,7 +4883,9 @@
           const lp = state.lessonPlans.find((x) => x.id === viewBtn.dataset.viewLp);
           if (!lp) return;
           activeViewLpId = lp.id;
-          document.getElementById('viewLpMeta').textContent = `${lp.className} • ${lp.date} • ${lp.status || 'Planned'}${lp.topic ? ' • ' + lp.topic : ''}`;
+          const vClsLabel = lp.subfolder ? `${lp.className} (${lp.subfolder})` : lp.className;
+          const vClassNo = lp.classNo ? formatLpClassNo(lp.classNo) : (lp.period || '');
+          document.getElementById('viewLpMeta').textContent = [vClsLabel, vClassNo, lp.date, lp.status || 'Scheduled', lp.topic].filter(Boolean).join(' • ');
           document.getElementById('viewLpTitle').textContent = lp.title;
           document.getElementById('viewLpBody').textContent = lp.content;
           const attEl = document.getElementById('viewLpAttachment');
