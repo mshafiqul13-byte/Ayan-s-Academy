@@ -221,9 +221,18 @@
                 <option value="Business Studies">Business Studies</option>
               </select>
             </div>
-            <div id="attSingleControls">
-              <label for="attDateInput" class="block text-xs font-semibold text-slate-600 mb-1">Attendance Date</label>
-              <input id="attDateInput" type="date" class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+            <div id="attSingleControls" class="flex flex-wrap items-end gap-3">
+              <div>
+                <label for="attDateInput" class="block text-xs font-semibold text-slate-600 mb-1">Attendance Date</label>
+                <input id="attDateInput" type="date" class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+              </div>
+              <div>
+                <label for="attStatusFilter" class="block text-xs font-semibold text-slate-600 mb-1">Show</label>
+                <select id="attStatusFilter" class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]">
+                  <option value="ALL">All Students</option>
+                  <option value="Absent">Absent Only</option>
+                </select>
+              </div>
             </div>
             <div id="attMonthlyControls" class="hidden">
               <label for="attMonthInput" class="block text-xs font-semibold text-slate-600 mb-1">Select Month</label>
@@ -1716,14 +1725,18 @@
         }
       }
 
-      function renderAttendance() {
+      function getAttBatchStudents() {
         const cls = document.getElementById('attClassSelect').value || state.settings.classes[0];
         const sub = document.getElementById('attSubSelect').value || 'ALL';
         const grp = document.getElementById('attGroupSelect').value || 'ALL';
-        const dateStr = document.getElementById('attDateInput').value || TODAY_STR;
-        const batchStudents = state.students.filter((s) => {
+        return state.students.filter((s) => {
           return s.className === cls && (sub === 'ALL' || (s.subfolder || '') === sub) && (grp === 'ALL' || (s.group || '') === grp);
         }).sort((a, b) => a.roll - b.roll);
+      }
+
+      function renderAttendance() {
+        const dateStr = document.getElementById('attDateInput').value || TODAY_STR;
+        const batchStudents = getAttBatchStudents();
         const savedForDate = state.attendance[dateStr] || {};
         const savedHwForDate = (state.homework && state.homework[dateStr]) || {};
         const savedContactForDate = (state.contactLogs && state.contactLogs[dateStr]) || {};
@@ -1738,6 +1751,11 @@
           draftContact[s.id] = c ? { status: c.status || '', note: c.note || '' } : { status: '', note: '' };
         });
 
+        renderAttendanceRows(batchStudents);
+      }
+
+      function renderAttendanceRows(batchStudents) {
+        if (!batchStudents) batchStudents = getAttBatchStudents();
         updateAttendanceSummary(batchStudents);
 
         const tbody = document.getElementById('attTableBody');
@@ -1746,7 +1764,18 @@
           return;
         }
 
-        tbody.innerHTML = batchStudents.map((s) => {
+        const statusFilterEl = document.getElementById('attStatusFilter');
+        const statusFilter = statusFilterEl ? statusFilterEl.value : 'ALL';
+        const visibleStudents = statusFilter === 'Absent'
+          ? batchStudents.filter((s) => draftAttendance[s.id] === 'Absent')
+          : batchStudents;
+
+        if (visibleStudents.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-500">No <strong>Absent</strong> students found for this date. Switch <strong>Show</strong> to <strong>All Students</strong> to view everyone.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = visibleStudents.map((s) => {
           const st = draftAttendance[s.id];
           const hw = draftHomework[s.id];
           const ct = draftContact[s.id] || { status: '', note: '' };
@@ -1808,7 +1837,7 @@
         document.getElementById('attSummaryBar').innerHTML = `
           <span class="text-slate-700">Batch Total: <strong>${batchStudents.length}</strong></span>
           <span class="text-emerald-700">Present: <strong>${p}</strong></span>
-          <span class="text-rose-600">Absent: <strong>${a}</strong></span>
+          <button type="button" id="btnToggleAbsentSummary" class="px-2 py-0.5 rounded-full border text-xs font-bold cursor-pointer transition ${(document.getElementById('attStatusFilter') && document.getElementById('attStatusFilter').value === 'Absent') ? 'bg-rose-600 text-white border-rose-600' : 'bg-rose-50 text-rose-600 border-rose-200 hover:bg-rose-100'}">Absent: <strong>${a}</strong></button>
           <span class="text-amber-600">Leave: <strong>${l}</strong></span>
           <span class="text-slate-600">Off Day: <strong>${o}</strong></span>
           <span class="text-teal-700">Homework Yes: <strong>${batchStudents.filter((s) => draftHomework[s.id] === 'Yes').length}</strong></span>
@@ -2329,6 +2358,14 @@
         else renderAttendance();
       });
       document.getElementById('attDateInput').addEventListener('change', renderAttendance);
+      document.getElementById('attStatusFilter').addEventListener('change', () => renderAttendanceRows());
+      document.getElementById('attSummaryBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('#btnToggleAbsentSummary');
+        if (!btn) return;
+        const sel = document.getElementById('attStatusFilter');
+        sel.value = sel.value === 'Absent' ? 'ALL' : 'Absent';
+        renderAttendanceRows();
+      });
       document.getElementById('attMonthInput').addEventListener('change', renderMonthlyAttendance);
       document.getElementById('btnPrintMonthlyAtt').addEventListener('click', () => window.print());
       document.getElementById('btnExportMonthlyAttCsv').addEventListener('click', () => {
@@ -2461,15 +2498,19 @@
 
       document.getElementById('btnExportAttCsv').addEventListener('click', () => {
         const cls = document.getElementById('attClassSelect').value;
-        const sub = document.getElementById('attSubSelect').value;
         const dateStr = document.getElementById('attDateInput').value || TODAY_STR;
-        const batchStudents = state.students.filter((s) => s.className === cls && (sub === 'ALL' || (s.subfolder || '') === sub)).sort((a, b) => a.roll - b.roll);
+        const statusFilter = (document.getElementById('attStatusFilter') && document.getElementById('attStatusFilter').value) || 'ALL';
+        let batchStudents = getAttBatchStudents();
+        if (statusFilter === 'Absent') {
+          batchStudents = batchStudents.filter((s) => draftAttendance[s.id] === 'Absent');
+        }
         const rows = [['Class', 'Sub-folder', 'Date', 'Roll', 'Student Name', 'Phone', 'Homework', 'Contact Status', 'Contact Note', 'Status', 'Overall %']];
         batchStudents.forEach((s) => {
           const ct = draftContact[s.id] || { status: '', note: '' };
           rows.push([cls, s.subfolder || 'Main', dateStr, s.roll, s.name, s.phone, draftHomework[s.id] || 'Yes', ct.status || '-', ct.note || '', draftAttendance[s.id] || 'Present', getStudentAttendancePct(s.id) + '%']);
         });
-        downloadCsv(`Attendance_${cls.replace(/\s+/g, '_')}_${dateStr}.csv`, rows);
+        const suffix = statusFilter === 'Absent' ? '_Absent_Only' : '';
+        downloadCsv(`Attendance_${cls.replace(/\s+/g, '_')}_${dateStr}${suffix}.csv`, rows);
       });
 
       // Students events
