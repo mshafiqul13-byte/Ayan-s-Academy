@@ -724,11 +724,11 @@
         <h3 class="text-lg font-bold text-[#0f4c5c]">Student &amp; Parent Portal</h3>
         <button type="button" class="close-modal text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
       </div>
-      <div class="space-y-4">
-        <p class="text-sm text-slate-600">Share a read-only link with students so they can check their <strong>Results, Attendance %, Monthly Fee &amp; Topic Notes</strong> (phone numbers stay hidden).</p>
+      <div class="space-y-3.5 max-h-[78vh] overflow-y-auto pr-0.5">
+        <p class="text-sm text-slate-600">Send a direct <strong>WhatsApp</strong> or <strong>SMS</strong> message (progress report, fee status, or notice) straight to a guardian — <strong>no link needed</strong>.</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="shareClassScope" class="block text-xs font-semibold text-slate-600 mb-1">Which Class to Share?</label>
+            <label for="shareClassScope" class="block text-xs font-semibold text-slate-600 mb-1">Class</label>
             <select id="shareClassScope" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
           </div>
           <div>
@@ -737,15 +737,36 @@
           </div>
         </div>
         <div>
+          <label for="shareStudentSelect" class="block text-xs font-semibold text-slate-600 mb-1">Recipient (Student / Group)</label>
+          <select id="shareStudentSelect" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
+        </div>
+        <div>
           <label for="shareNoticeText" class="block text-xs font-semibold text-slate-600 mb-1">Notice / Homework Message (Optional)</label>
           <input id="shareNoticeText" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" placeholder="e.g., Next exam on Friday. Revise Tag Questions!" />
         </div>
-        <p id="shareLinkInfo" class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 hidden"></p>
-        <div class="flex flex-wrap justify-end gap-2 pt-2">
-          <button id="btnPreviewStudentPortal" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Preview Student View</button>
-          <button id="btnCopyStudentLink" type="button" class="px-4 py-2 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-sm font-semibold cursor-pointer">Copy Student Link</button>
-          <button id="btnShareWhatsApp" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">Share on WhatsApp</button>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="shareDirectMessage" class="text-xs font-semibold text-slate-600">Direct Message (Editable)</label>
+            <span id="shareRecipientPhoneBadge" class="text-[11px] font-semibold text-emerald-700 hidden"></span>
+          </div>
+          <textarea id="shareDirectMessage" rows="5" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" placeholder="Message preview will appear here..."></textarea>
         </div>
+        <div class="flex flex-wrap justify-end gap-2 pt-1">
+          <button id="btnCopyDirectMsg" type="button" class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Copy Message</button>
+          <button id="btnSendDirectSMS" type="button" class="px-3.5 py-2 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-sm font-semibold cursor-pointer">Send SMS</button>
+          <button id="btnSendDirectWA" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">Send WhatsApp</button>
+        </div>
+        <details class="pt-2 border-t border-slate-100 text-xs text-slate-500">
+          <summary class="cursor-pointer font-semibold text-slate-600 hover:text-[#0f4c5c] select-none">Optional: Portal Preview &amp; Link Sharing</summary>
+          <div class="mt-2.5 space-y-2">
+            <p id="shareLinkInfo" class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 hidden"></p>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnPreviewStudentPortal" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Preview Student View</button>
+              <button id="btnCopyStudentLink" type="button" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">Copy Student Link</button>
+              <button id="btnShareWhatsApp" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold cursor-pointer">Share Link on WhatsApp</button>
+            </div>
+          </div>
+        </details>
       </div>
     </div>
   </div>
@@ -4198,10 +4219,98 @@
         return `${baseUrl}?s=${encoded}`;
       }
 
+      function formatPhoneForWA(phone) {
+        let digits = String(phone || '').replace(/\D/g, '');
+        if (!digits) return '';
+        if (digits.startsWith('0') && digits.length === 11) digits = '88' + digits;
+        return digits;
+      }
+
+      function populateShareStudentSelect() {
+        const scope = document.getElementById('shareClassScope').value || 'ALL';
+        const subScope = document.getElementById('shareSubScope').value || 'ALL';
+        const stuSel = document.getElementById('shareStudentSelect');
+        if (!stuSel) return;
+        const students = state.students.filter((s) => {
+          const matchCls = scope === 'ALL' || s.className === scope;
+          const matchSub = subScope === 'ALL' || (s.subfolder || '') === subScope;
+          return matchCls && matchSub;
+        }).sort((a, b) => (a.className || '').localeCompare(b.className || '') || (a.roll - b.roll));
+
+        const prev = stuSel.value;
+        stuSel.innerHTML = `<option value="ALL">All Students / Group Message</option>` +
+          students.map((s) => `<option value="${s.id}">Roll ${s.roll} — ${s.name}${s.subfolder ? ' (' + s.subfolder + ')' : ''}${s.phone ? ' • ' + s.phone : ''}</option>`).join('');
+        if (prev && Array.from(stuSel.options).some((o) => o.value === prev)) {
+          stuSel.value = prev;
+        }
+      }
+
+      function buildDirectPortalMessage() {
+        const scope = document.getElementById('shareClassScope').value || 'ALL';
+        const subScope = document.getElementById('shareSubScope').value || 'ALL';
+        const stuId = document.getElementById('shareStudentSelect').value || 'ALL';
+        const notice = (document.getElementById('shareNoticeText').value || '').trim();
+        const badge = document.getElementById('shareRecipientPhoneBadge');
+        const msgEl = document.getElementById('shareDirectMessage');
+        const academy = state.settings.academyName || "Ayan's Academy";
+        const cur = state.settings.currency || '৳';
+
+        if (stuId === 'ALL') {
+          if (badge) badge.classList.add('hidden');
+          const label = scope === 'ALL' ? 'All Classes' : (subScope !== 'ALL' ? `${scope} (${subScope})` : scope);
+          const lines = [`Assalamu Alaikum!`, `${academy} — ${label}`];
+          if (notice) lines.push('', notice);
+          else lines.push('', 'Please contact us for any academic update or query.');
+          lines.push('', `— ${academy}`);
+          if (msgEl) msgEl.value = lines.join('\n');
+          return;
+        }
+
+        const stu = state.students.find((s) => s.id === stuId);
+        if (!stu) return;
+        if (badge) {
+          if (stu.phone) {
+            badge.textContent = `To: ${stu.phone}`;
+            badge.classList.remove('hidden');
+          } else {
+            badge.textContent = 'No phone saved';
+            badge.classList.remove('hidden');
+          }
+        }
+
+        const attPct = getStudentAttendancePct(stu.id);
+        const clsExams = (state.exams || []).filter((ex) => ex.className === stu.className);
+        const scoredExams = clsExams.filter((ex) => ex.marks && ex.marks[stu.id] !== undefined && ex.marks[stu.id] !== '');
+        const latestExam = scoredExams.length ? scoredExams[scoredExams.length - 1] : null;
+        const feeRec = (state.fees && state.fees[CURRENT_MONTH] && state.fees[CURRENT_MONTH][stu.id]) || null;
+        const feePaid = feeRec ? Number(feeRec.paid || 0) : 0;
+        const feeTotal = Number(stu.monthlyFee || state.settings.defaultFee || 0);
+        const feeStatus = feeTotal > 0 ? (feePaid >= feeTotal ? `Paid (${cur}${feePaid})` : `Due ${cur}${feeTotal - feePaid}`) : `Paid ${cur}${feePaid}`;
+
+        const lines = [
+          `Assalamu Alaikum!`,
+          `${academy} — Student Update`,
+          `Student: ${stu.name} (Roll ${stu.roll})`,
+          `Class: ${stu.className}${stu.subfolder ? ' (' + stu.subfolder + ')' : ''}`,
+          `Attendance: ${attPct}%`,
+        ];
+        if (latestExam) {
+          lines.push(`Latest Exam (${latestExam.title}): ${latestExam.marks[stu.id]}/${latestExam.totalMarks}`);
+        }
+        lines.push(`Fee (${CURRENT_MONTH}): ${feeStatus}`);
+        if (notice) {
+          lines.push('', `Notice: ${notice}`);
+        }
+        lines.push('', `— ${academy}`);
+        if (msgEl) msgEl.value = lines.join('\n');
+      }
+
       document.getElementById('btnStudentPortal').addEventListener('click', () => {
         const sel = document.getElementById('shareClassScope');
         sel.innerHTML = `<option value="ALL">All Classes</option>` + state.settings.classes.map((c) => `<option value="${c}">${c}</option>`).join('');
         updateShareSubScopeOptions();
+        populateShareStudentSelect();
+        buildDirectPortalMessage();
         cachedShareUrl = '';
         const m = document.getElementById('modalShareStudent');
         m.classList.remove('hidden');
@@ -4209,9 +4318,44 @@
         refreshCachedShareUrl();
       });
 
-      document.getElementById('shareClassScope').addEventListener('change', () => { updateShareSubScopeOptions(); cachedShareUrl = ''; refreshCachedShareUrl(); });
-      document.getElementById('shareSubScope').addEventListener('change', () => { cachedShareUrl = ''; refreshCachedShareUrl(); });
-      document.getElementById('shareNoticeText').addEventListener('input', () => { cachedShareUrl = ''; refreshCachedShareUrl(); });
+      document.getElementById('shareClassScope').addEventListener('change', () => { updateShareSubScopeOptions(); populateShareStudentSelect(); buildDirectPortalMessage(); cachedShareUrl = ''; refreshCachedShareUrl(); });
+      document.getElementById('shareSubScope').addEventListener('change', () => { populateShareStudentSelect(); buildDirectPortalMessage(); cachedShareUrl = ''; refreshCachedShareUrl(); });
+      document.getElementById('shareStudentSelect').addEventListener('change', () => { buildDirectPortalMessage(); });
+      document.getElementById('shareNoticeText').addEventListener('input', () => { buildDirectPortalMessage(); cachedShareUrl = ''; refreshCachedShareUrl(); });
+
+      document.getElementById('btnCopyDirectMsg').addEventListener('click', () => {
+        const text = (document.getElementById('shareDirectMessage').value || '').trim();
+        if (!text) { showToast('Message is empty.'); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Message copied!')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      document.getElementById('btnSendDirectWA').addEventListener('click', () => {
+        const text = (document.getElementById('shareDirectMessage').value || '').trim();
+        if (!text) { showToast('Message is empty.'); return; }
+        const stuId = document.getElementById('shareStudentSelect').value || 'ALL';
+        const stu = stuId !== 'ALL' ? state.students.find((s) => s.id === stuId) : null;
+        const waNum = stu ? formatPhoneForWA(stu.phone) : '';
+        const url = waNum
+          ? `https://wa.me/${waNum}?text=${encodeURIComponent(text)}`
+          : `https://wa.me/?text=${encodeURIComponent(text)}`;
+        window.open(url, '_blank');
+      });
+
+      document.getElementById('btnSendDirectSMS').addEventListener('click', () => {
+        const text = (document.getElementById('shareDirectMessage').value || '').trim();
+        if (!text) { showToast('Message is empty.'); return; }
+        const stuId = document.getElementById('shareStudentSelect').value || 'ALL';
+        const stu = stuId !== 'ALL' ? state.students.find((s) => s.id === stuId) : null;
+        const rawPhone = stu && stu.phone ? String(stu.phone).replace(/[^\d+]/g, '') : '';
+        const smsUrl = rawPhone
+          ? `sms:${rawPhone}?body=${encodeURIComponent(text)}`
+          : `sms:?body=${encodeURIComponent(text)}`;
+        window.open(smsUrl, '_blank');
+      });
 
       document.getElementById('btnPreviewStudentPortal').addEventListener('click', () => {
         const scope = document.getElementById('shareClassScope').value;
