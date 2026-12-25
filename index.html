@@ -478,7 +478,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div>
               <label for="docClassFilter" class="block text-xs font-semibold text-slate-600 mb-1">Select Class</label>
               <select id="docClassFilter" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]"></select>
@@ -486,6 +486,15 @@
             <div>
               <label for="docSubFilter" class="block text-xs font-semibold text-slate-600 mb-1">Sub-folder / Batch</label>
               <select id="docSubFilter" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]"></select>
+            </div>
+            <div>
+              <label for="docGroupFilter" class="block text-xs font-semibold text-slate-600 mb-1">Group</label>
+              <select id="docGroupFilter" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]">
+                <option value="ALL">All Groups</option>
+                <option value="Science">Science</option>
+                <option value="Humanities">Humanities</option>
+                <option value="Business Studies">Business Studies</option>
+              </select>
             </div>
             <div>
               <label for="docPickStudent" class="block text-xs font-semibold text-slate-600 mb-1">Quick Fill Student</label>
@@ -3482,16 +3491,24 @@
       function populateDocStudentPicker(keepVal) {
         const clsEl = document.getElementById('docClassFilter');
         const subEl = document.getElementById('docSubFilter');
+        const grpEl = document.getElementById('docGroupFilter');
         const pickSel = document.getElementById('docPickStudent');
         if (!clsEl || !subEl || !pickSel) return;
         const cls = clsEl.value || state.settings.classes[0];
         const sub = subEl.value || 'ALL';
+        const grp = (grpEl && grpEl.value) || 'ALL';
         const prev = keepVal ? pickSel.value : '';
         const filtered = state.students
-          .filter((s) => s.className === cls && (sub === 'ALL' || (s.subfolder || '') === sub))
+          .filter((s) => s.className === cls && (sub === 'ALL' || (s.subfolder || '') === sub) && (grp === 'ALL' || (s.group || '') === grp))
           .sort((a, b) => a.roll - b.roll);
         pickSel.innerHTML = `<option value="">-- Custom / Manual Entry (${filtered.length}) --</option>` +
-          filtered.map((s) => `<option value="${s.id}">Roll ${s.roll} — ${s.name}${s.subfolder && sub === 'ALL' ? ' (' + s.subfolder + ')' : ''}</option>`).join('');
+          filtered.map((s) => {
+            const tags = [];
+            if (s.subfolder && sub === 'ALL') tags.push(s.subfolder);
+            if (s.group) tags.push(s.group);
+            const tagStr = tags.length ? ` • ${tags.join(' / ')}` : '';
+            return `<option value="${s.id}">Roll ${s.roll} — ${s.name}${tagStr}</option>`;
+          }).join('');
         if (prev && filtered.some((s) => s.id === prev)) pickSel.value = prev;
         else pickSel.value = '';
       }
@@ -3523,8 +3540,9 @@
         const label = sub === 'ALL' ? cls : `${cls} (${sub})`;
         if (scopeEl) scopeEl.textContent = `Showing saved exams for ${label}${sid ? ' (with selected student score)' : ''}.`;
 
+        const grp = (document.getElementById('docGroupFilter') && document.getElementById('docGroupFilter').value) || 'ALL';
         const matchingExams = (state.exams || [])
-          .filter((e) => examMatchesScope(e, cls, sub, 'ALL'))
+          .filter((e) => examMatchesScope(e, cls, sub, grp))
           .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
         if (matchingExams.length === 0) {
@@ -4161,6 +4179,21 @@
         drawDocCanvas(docPreviewType);
       });
 
+      document.getElementById('docGroupFilter').addEventListener('change', () => {
+        populateDocStudentPicker(false);
+        const cls = document.getElementById('docClassFilter').value || '';
+        const sub = document.getElementById('docSubFilter').value || 'ALL';
+        const grp = document.getElementById('docGroupFilter').value || 'ALL';
+        const base = sub !== 'ALL' ? `${cls} (${sub})` : cls;
+        document.getElementById('docClassBatch').value = grp !== 'ALL' ? `${base} • ${grp}` : base;
+        if (!document.getElementById('docExamPickerPanel').classList.contains('hidden')) {
+          renderDocExamPickerList();
+        }
+        syncDocAttendanceFromApp();
+        renderDocSummaryStrip(getDocTotals());
+        drawDocCanvas(docPreviewType);
+      });
+
       document.getElementById('docPickStudent').addEventListener('change', (e) => {
         const sid = e.target.value;
         if (sid) {
@@ -4168,7 +4201,7 @@
           if (s) {
             document.getElementById('docStudentName').value = s.name || '';
             document.getElementById('docStudentRoll').value = s.roll !== undefined ? String(s.roll) : '';
-            document.getElementById('docClassBatch').value = `${s.className}${s.subfolder ? ' (' + s.subfolder + ')' : ''}`;
+            document.getElementById('docClassBatch').value = `${s.className}${s.subfolder ? ' (' + s.subfolder + ')' : ''}${s.group ? ' • ' + s.group : ''}`;
           }
           syncDocLinkedExamScoresForStudent();
         }
