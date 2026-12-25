@@ -364,10 +364,11 @@
           <button type="button" id="btnResModeSingle" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-[#0f4c5c] text-white cursor-pointer">Single Exam Sheet</button>
           <button type="button" id="btnResModeMonthly" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Monthly Consolidated Result</button>
           <button type="button" id="btnResModeCombined" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Exam + Attendance Report</button>
+          <button type="button" id="btnResModeDoc" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Marksheet &amp; Certificate</button>
         </div>
       </div>
 
-      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col lg:flex-row lg:items-end justify-between gap-4 no-print">
+      <div id="resFilterBar" class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col lg:flex-row lg:items-end justify-between gap-4 no-print">
         <div class="flex flex-wrap items-end gap-3">
           <div>
             <label for="resClassSelect" class="block text-xs font-semibold text-slate-600 mb-1">Select Class</label>
@@ -460,6 +461,124 @@
         <div class="print-only px-8 pt-10 pb-6 flex justify-between text-xs font-semibold text-slate-700">
           <div class="border-t border-slate-400 pt-1.5 px-4">Guardian Signature</div>
           <div class="border-t border-slate-400 pt-1.5 px-4">Teacher / Principal Signature</div>
+        </div>
+      </div>
+
+      <!-- MARKSHEET & CERTIFICATE GENERATOR -->
+      <div id="resDocCard" class="hidden space-y-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-base font-bold text-[#0f4c5c]">Marksheet &amp; Certificate Generator</h3>
+              <p class="text-xs text-slate-500">Customize exam name, subjects &amp; marks, then preview and download crisp PNG files ready to print or share on WhatsApp.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btnPreviewMarksheet" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">Preview Marksheet</button>
+              <button type="button" id="btnPreviewCertificate" class="px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-800 cursor-pointer">Preview Certificate</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label for="docPickStudent" class="block text-xs font-semibold text-slate-600 mb-1">Quick Fill Student (Optional)</label>
+              <select id="docPickStudent" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]"></select>
+            </div>
+            <div>
+              <label for="docStudentName" class="block text-xs font-semibold text-slate-600 mb-1">Student Name *</label>
+              <input id="docStudentName" type="text" placeholder="e.g., Anisha Tahsin" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+            </div>
+            <div>
+              <label for="docStudentRoll" class="block text-xs font-semibold text-slate-600 mb-1">Roll No.</label>
+              <input id="docStudentRoll" type="text" placeholder="e.g., 1" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+            </div>
+            <div>
+              <label for="docClassBatch" class="block text-xs font-semibold text-slate-600 mb-1">Class / Batch</label>
+              <input id="docClassBatch" type="text" placeholder="e.g., Class 10 (Special)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="lg:col-span-2">
+              <label for="docExamName" class="block text-xs font-semibold text-slate-600 mb-1">Exam / Assessment Name *</label>
+              <input id="docExamName" type="text" value="Annual Assessment 2026" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+            </div>
+            <div>
+              <label for="docIssueDate" class="block text-xs font-semibold text-slate-600 mb-1">Issue Date</label>
+              <input id="docIssueDate" type="date" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+            </div>
+            <div>
+              <label for="docSignTitle" class="block text-xs font-semibold text-slate-600 mb-1">Signatory Title</label>
+              <input id="docSignTitle" type="text" value="Founder &amp; Teacher" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+            </div>
+          </div>
+
+          <div>
+            <label for="docRemark" class="block text-xs font-semibold text-slate-600 mb-1">Certificate Remark / Line</label>
+            <input id="docRemark" type="text" value="In recognition of consistent effort, regular attendance, and commendable academic progress. Keep shining!" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+          </div>
+
+          <!-- Attendance + Exam Weighting Panel -->
+          <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <div>
+              <label for="docAttMonth" class="block text-xs font-semibold text-emerald-900 mb-1">Attendance Month</label>
+              <input id="docAttMonth" type="month" class="w-full px-2.5 py-2 rounded-lg border border-emerald-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#064e3b]" />
+            </div>
+            <label class="flex items-center gap-2 pb-2.5 text-xs font-semibold text-emerald-900 cursor-pointer select-none">
+              <input id="docUseAllAtt" type="checkbox" class="rounded border-emerald-400 text-[#064e3b] focus:ring-[#064e3b]" />
+              <span>Use All Saved Dates</span>
+            </label>
+            <div>
+              <label for="docAttPct" class="block text-xs font-semibold text-emerald-900 mb-1">Attendance % <span id="docAttDetailLabel" class="font-normal text-emerald-700"></span></label>
+              <input id="docAttPct" type="number" min="0" max="100" value="0" class="w-full px-2.5 py-2 rounded-lg border border-emerald-300 text-sm font-bold text-emerald-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#064e3b]" />
+            </div>
+            <div>
+              <label for="docExamWeight" class="block text-xs font-semibold text-emerald-900 mb-1">Exam Weight %</label>
+              <input id="docExamWeight" type="number" min="0" max="100" value="80" class="w-full px-2.5 py-2 rounded-lg border border-emerald-300 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#064e3b]" />
+            </div>
+            <div>
+              <label for="docAttWeight" class="block text-xs font-semibold text-emerald-900 mb-1">Attendance Weight %</label>
+              <input id="docAttWeight" type="number" min="0" max="100" value="20" class="w-full px-2.5 py-2 rounded-lg border border-emerald-300 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#064e3b]" />
+            </div>
+          </div>
+
+          <!-- Custom Subjects & Marks Table -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wide text-slate-600">Subjects &amp; Marks</span>
+              <button type="button" id="btnDocAddSubject" class="px-3 py-1.5 rounded-lg bg-[#064e3b] hover:bg-[#053e2f] text-white text-xs font-semibold cursor-pointer">+ Add Subject</button>
+            </div>
+            <div class="overflow-x-auto rounded-lg border border-slate-200">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-600">
+                  <tr>
+                    <th class="py-2 px-3">Subject Name</th>
+                    <th class="py-2 px-3 w-28">Full Marks</th>
+                    <th class="py-2 px-3 w-28">Obtained</th>
+                    <th class="py-2 px-3 w-20 text-center">%</th>
+                    <th class="py-2 px-3 w-20 text-center">Grade</th>
+                    <th class="py-2 px-2 w-12 text-center"></th>
+                  </tr>
+                </thead>
+                <tbody id="docSubjectsBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+            <div id="docSummaryStrip" class="flex flex-wrap items-center gap-4 px-4 py-2.5 rounded-lg bg-teal-50/70 border border-teal-100 text-xs sm:text-sm font-semibold text-slate-800"></div>
+          </div>
+
+          <div class="flex flex-wrap justify-end gap-2.5 pt-2 border-t border-slate-100">
+            <button type="button" id="btnDownloadMarksheet" class="px-4 py-2.5 rounded-xl bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-sm font-bold cursor-pointer">Download Marksheet (PNG)</button>
+            <button type="button" id="btnDownloadCertificate" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold cursor-pointer">Download Certificate (PNG)</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="docPreviewLabel" class="text-xs font-bold uppercase tracking-wide text-slate-500">Live Preview — Marksheet</span>
+            <span class="text-[11px] text-slate-400">Auto-updates as you type</span>
+          </div>
+          <div class="flex justify-center bg-slate-100/80 rounded-xl p-3 sm:p-5 overflow-auto">
+            <canvas id="docPreviewCanvas" class="max-w-full h-auto rounded-lg shadow-md border border-slate-200 bg-white"></canvas>
+          </div>
         </div>
       </div>
     </section>
@@ -2954,19 +3073,25 @@
         const isSingle = mode === 'single';
         const isMonthly = mode === 'monthly';
         const isCombined = mode === 'combined';
+        const isDoc = mode === 'doc';
 
         const activeBtn = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-[#0f4c5c] text-white cursor-pointer';
         const idleBtn = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer';
         document.getElementById('btnResModeSingle').className = isSingle ? activeBtn : idleBtn;
         document.getElementById('btnResModeMonthly').className = isMonthly ? activeBtn : idleBtn;
         document.getElementById('btnResModeCombined').className = isCombined ? activeBtn : idleBtn;
+        const docBtn = document.getElementById('btnResModeDoc');
+        if (docBtn) docBtn.className = isDoc ? activeBtn : idleBtn;
+
+        const filterBar = document.getElementById('resFilterBar');
+        if (filterBar) filterBar.classList.toggle('hidden', isDoc);
 
         document.getElementById('resSingleControls').classList.toggle('hidden', !isSingle);
         document.getElementById('resSingleActions').classList.toggle('hidden', !isSingle);
         document.getElementById('resSingleCard').classList.toggle('hidden', !isSingle);
         document.getElementById('resSingleCard').classList.toggle('print-card', isSingle);
 
-        document.getElementById('resMonthlyControls').classList.toggle('hidden', isSingle);
+        document.getElementById('resMonthlyControls').classList.toggle('hidden', !isMonthly && !isCombined);
         document.getElementById('resCombinedWeightWrap').classList.toggle('hidden', !isCombined);
 
         document.getElementById('resMonthlyActions').classList.toggle('hidden', !isMonthly);
@@ -2977,8 +3102,12 @@
         document.getElementById('resCombinedCard').classList.toggle('hidden', !isCombined);
         document.getElementById('resCombinedCard').classList.toggle('print-card', isCombined);
 
+        const docCard = document.getElementById('resDocCard');
+        if (docCard) docCard.classList.toggle('hidden', !isDoc);
+
         if (isMonthly) renderMonthlyConsolidated();
         else if (isCombined) renderCombinedReport();
+        else if (isDoc) initDocGeneratorView();
         else renderResults();
       }
 
@@ -3196,6 +3325,783 @@
       document.getElementById('btnResModeSingle').addEventListener('click', () => setResultsMode('single'));
       document.getElementById('btnResModeMonthly').addEventListener('click', () => setResultsMode('monthly'));
       document.getElementById('btnResModeCombined').addEventListener('click', () => setResultsMode('combined'));
+      document.getElementById('btnResModeDoc').addEventListener('click', () => setResultsMode('doc'));
+
+      // ===== MARKSHEET & CERTIFICATE GENERATOR (Canvas -> PNG Download) =====
+      let docPreviewType = 'marksheet';
+      let docSubjects = [
+        { name: 'English 1st Paper', full: 100, got: 88 },
+        { name: 'English 2nd Paper', full: 100, got: 84 },
+        { name: 'Grammar & Writing', full: 50, got: 44 }
+      ];
+
+      function calcGradeInfo(pct) {
+        if (pct >= 80) return { grade: 'A+', gpa: '5.00', pass: true };
+        if (pct >= 70) return { grade: 'A', gpa: '4.00', pass: true };
+        if (pct >= 60) return { grade: 'A-', gpa: '3.50', pass: true };
+        if (pct >= 50) return { grade: 'B', gpa: '3.00', pass: true };
+        if (pct >= 40) return { grade: 'C', gpa: '2.00', pass: true };
+        if (pct >= 33) return { grade: 'D', gpa: '1.00', pass: true };
+        return { grade: 'F', gpa: '0.00', pass: false };
+      }
+
+      let docAttMeta = { attended: 0, workingDays: 0, pct: 0, source: 'manual' };
+
+      function getSavedAttendanceStatsForStudent(stuId, month, useAll) {
+        if (!stuId) return null;
+        let attended = 0, workingDays = 0;
+        Object.keys(state.attendance || {}).forEach((d) => {
+          if (!useAll && month && !d.startsWith(month)) return;
+          const st = state.attendance[d] && state.attendance[d][stuId];
+          if (st === 'Present' || st === 'Leave' || st === 'Late') { attended++; workingDays++; }
+          else if (st === 'Absent') { workingDays++; }
+        });
+        const pct = workingDays > 0 ? Math.round((attended / workingDays) * 100) : 0;
+        return { attended, workingDays, pct, source: 'app' };
+      }
+
+      function syncDocAttendanceFromApp() {
+        const sid = (document.getElementById('docPickStudent') && document.getElementById('docPickStudent').value) || '';
+        const month = (document.getElementById('docAttMonth') && document.getElementById('docAttMonth').value) || CURRENT_MONTH;
+        const useAll = !!(document.getElementById('docUseAllAtt') && document.getElementById('docUseAllAtt').checked);
+        const pctEl = document.getElementById('docAttPct');
+        const detailEl = document.getElementById('docAttDetailLabel');
+
+        if (!sid) {
+          docAttMeta = { attended: 0, workingDays: 0, pct: Math.max(0, Math.min(100, Number(pctEl ? pctEl.value : 0) || 0)), source: 'manual' };
+          if (detailEl) detailEl.textContent = '(Manual)';
+          return;
+        }
+        const stats = getSavedAttendanceStatsForStudent(sid, month, useAll);
+        if (stats) {
+          docAttMeta = stats;
+          if (pctEl) pctEl.value = String(stats.pct);
+          if (detailEl) {
+            detailEl.textContent = stats.workingDays > 0 ? `(${stats.attended}/${stats.workingDays} days)` : '(No saved days)';
+          }
+        }
+      }
+
+      function getDocTotals() {
+        let totalFull = 0, totalGot = 0, anyFail = false;
+        const rows = docSubjects.map((sub) => {
+          const full = Math.max(0, Number(sub.full) || 0);
+          const got = Math.max(0, Number(sub.got) || 0);
+          const pct = full > 0 ? Math.round((got / full) * 100) : 0;
+          const gi = calcGradeInfo(pct);
+          if (full > 0 && !gi.pass) anyFail = true;
+          totalFull += full;
+          totalGot += got;
+          return { name: sub.name || 'Subject', full, got, pct, grade: gi.grade, gpa: gi.gpa, pass: gi.pass };
+        });
+        const examPct = totalFull > 0 ? Math.round((totalGot / totalFull) * 100) : 0;
+        const attPct = Math.max(0, Math.min(100, Number((document.getElementById('docAttPct') || {}).value || 0)));
+        const examW = Math.max(0, Number((document.getElementById('docExamWeight') || {}).value ?? 80));
+        const attW = Math.max(0, Number((document.getElementById('docAttWeight') || {}).value ?? 20));
+        const wSum = examW + attW;
+        const overallPct = wSum > 0
+          ? Math.round(((examPct * examW) + (attPct * attW)) / wSum)
+          : examPct;
+        const overall = calcGradeInfo(overallPct);
+        return {
+          rows,
+          totalFull,
+          totalGot: Number(totalGot.toFixed(2)),
+          examPct,
+          attPct,
+          examW,
+          attW,
+          attAttended: docAttMeta.attended,
+          attWorking: docAttMeta.workingDays,
+          attSource: docAttMeta.source,
+          overallPct,
+          grade: anyFail ? 'F' : overall.grade,
+          gpa: anyFail ? '0.00' : overall.gpa,
+          passed: totalFull > 0 && !anyFail
+        };
+      }
+
+      function renderDocSummaryStrip(totals) {
+        const strip = document.getElementById('docSummaryStrip');
+        if (!strip) return;
+        const attText = totals.attWorking > 0 ? `${totals.attAttended}/${totals.attWorking} (${totals.attPct}%)` : `${totals.attPct}%`;
+        strip.innerHTML = `
+          <span>Exam: <strong>${totals.totalGot}/${totals.totalFull} (${totals.examPct}%)</strong></span>
+          <span>Attendance: <strong>${attText}</strong></span>
+          <span>Weights: <strong>${totals.examW}% / ${totals.attW}%</strong></span>
+          <span class="text-[#0f4c5c]">Final Combined: <strong>${totals.overallPct}%</strong></span>
+          <span>Grade: <strong>${totals.grade} (GPA ${totals.gpa})</strong></span>
+          <span class="${totals.passed ? 'text-emerald-700' : 'text-rose-600'}">Status: <strong>${totals.passed ? 'PASSED' : 'FAILED'}</strong></span>
+        `;
+      }
+
+      function initDocGeneratorView() {
+        const dtEl = document.getElementById('docIssueDate');
+        if (dtEl && !dtEl.value) dtEl.value = TODAY_STR;
+        const mEl = document.getElementById('docAttMonth');
+        if (mEl && !mEl.value) mEl.value = CURRENT_MONTH;
+        const pickSel = document.getElementById('docPickStudent');
+        if (pickSel) {
+          const prev = pickSel.value;
+          const sorted = [...state.students].sort((a, b) => (a.className || '').localeCompare(b.className || '') || (a.roll - b.roll));
+          pickSel.innerHTML = `<option value="">-- Custom / Manual Entry --</option>` +
+            sorted.map((s) => `<option value="${s.id}">${s.className}${s.subfolder ? ' (' + s.subfolder + ')' : ''} • Roll ${s.roll} — ${s.name}</option>`).join('');
+          if (prev) pickSel.value = prev;
+        }
+        syncDocAttendanceFromApp();
+        renderDocSubjectsTable();
+        drawDocCanvas(docPreviewType);
+      }
+
+      function renderDocSubjectsTable() {
+        const tbody = document.getElementById('docSubjectsBody');
+        if (!tbody) return;
+        const totals = getDocTotals();
+        tbody.innerHTML = docSubjects.map((sub, i) => {
+          const r = totals.rows[i];
+          const safeName = String(sub.name || '').replace(/"/g, '&quot;');
+          return `
+            <tr>
+              <td class="py-1.5 px-2.5"><input type="text" data-doc-sub-field="name" data-doc-sub-idx="${i}" value="${safeName}" class="w-full px-2 py-1.5 rounded border border-slate-200 text-sm focus:outline-none focus:ring-1 focus:ring-[#0f4c5c]" placeholder="Subject name" /></td>
+              <td class="py-1.5 px-2.5"><input type="number" min="1" step="0.5" data-doc-sub-field="full" data-doc-sub-idx="${i}" value="${sub.full}" class="w-full px-2 py-1.5 rounded border border-slate-200 text-sm focus:outline-none focus:ring-1 focus:ring-[#0f4c5c]" /></td>
+              <td class="py-1.5 px-2.5"><input type="number" min="0" step="0.5" data-doc-sub-field="got" data-doc-sub-idx="${i}" value="${sub.got}" class="w-full px-2 py-1.5 rounded border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-1 focus:ring-[#0f4c5c]" /></td>
+              <td class="py-1.5 px-2.5 text-center font-semibold text-slate-700">${r.pct}%</td>
+              <td class="py-1.5 px-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${r.pass ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${r.grade}</span></td>
+              <td class="py-1.5 px-2 text-center"><button type="button" data-doc-sub-del="${i}" class="text-rose-500 hover:text-rose-700 font-bold text-base cursor-pointer">&times;</button></td>
+            </tr>
+          `;
+        }).join('');
+        renderDocSummaryStrip(totals);
+      }
+
+      function loadLogoImageForCanvas() {
+        return new Promise((resolve) => {
+          const imgEl = document.getElementById('academyLogoImg');
+          if (!imgEl || !imgEl.src) { resolve(null); return; }
+          const im = new Image();
+          im.crossOrigin = 'anonymous';
+          im.onload = () => resolve(im);
+          im.onerror = () => resolve(null);
+          im.src = imgEl.src;
+        });
+      }
+
+      async function drawDocCanvas(type, targetCanvas) {
+        const canvas = targetCanvas || document.getElementById('docPreviewCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const academy = (state.settings && state.settings.academyName) || "Ayan's Academy";
+        const subtitle = (state.settings && state.settings.subtitle) || '';
+        const stuName = (document.getElementById('docStudentName').value || '').trim() || 'Student Name';
+        const stuRoll = (document.getElementById('docStudentRoll').value || '').trim() || '-';
+        const clsBatch = (document.getElementById('docClassBatch').value || '').trim() || '-';
+        const examName = (document.getElementById('docExamName').value || '').trim() || 'Assessment';
+        const issueDate = (document.getElementById('docIssueDate').value || TODAY_STR);
+        const signTitle = (document.getElementById('docSignTitle').value || '').trim() || 'Teacher / Founder';
+        const remark = (document.getElementById('docRemark').value || '').trim() || 'In recognition of consistent effort, regular attendance, and commendable academic progress. Keep shining!';
+        const totals = getDocTotals();
+        const logoImg = await loadLogoImageForCanvas();
+
+        if (!targetCanvas) {
+          const lbl = document.getElementById('docPreviewLabel');
+          if (lbl) lbl.textContent = `Live Preview — ${type === 'certificate' ? 'Certificate of Achievement' : 'Official Marksheet'}`;
+        }
+
+        function drawCenteredWrappedText(text, cx, startY, maxWidth, lineHeight) {
+          const words = String(text || '').split(/\s+/);
+          let line = '';
+          let y = startY;
+          for (let n = 0; n < words.length; n++) {
+            const testLine = line ? line + ' ' + words[n] : words[n];
+            if (ctx.measureText(testLine).width > maxWidth && line) {
+              ctx.fillText(line, cx, y);
+              line = words[n];
+              y += lineHeight;
+            } else {
+              line = testLine;
+            }
+          }
+          if (line) ctx.fillText(line, cx, y);
+        }
+
+        if (type === 'certificate') {
+          // Luxury Landscape Certificate of Achievement (1600 x 1130)
+          const W = 1600, H = 1130;
+          canvas.width = W; canvas.height = H;
+
+          // 1. Warm ivory parchment gradient background
+          const bgGrad = ctx.createRadialGradient(W / 2, H / 2 - 40, 80, W / 2, H / 2, 920);
+          bgGrad.addColorStop(0, '#fffef9');
+          bgGrad.addColorStop(0.65, '#fcf8ec');
+          bgGrad.addColorStop(1, '#f3ebd4');
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, W, H);
+
+          // 2. Classic diagonal emerald & gold corner ribbons
+          function drawCornerTriangle(x1, y1, x2, y2, x3, y3, fill) {
+            ctx.fillStyle = fill;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3);
+            ctx.closePath(); ctx.fill();
+          }
+          // Top-left & bottom-right deep emerald + gold ribbon triangles
+          drawCornerTriangle(0, 0, 210, 0, 0, 210, '#064e3b');
+          drawCornerTriangle(0, 0, 145, 0, 0, 145, '#0f4c5c');
+          drawCornerTriangle(0, 145, 145, 0, 165, 0, '#d4af37');
+          drawCornerTriangle(0, 145, 165, 0, 0, 165, '#d4af37');
+
+          drawCornerTriangle(W, H, W - 210, H, W, H - 210, '#064e3b');
+          drawCornerTriangle(W, H, W - 145, H, W, H - 145, '#0f4c5c');
+          drawCornerTriangle(W, H - 145, W - 145, H, W - 165, H, '#d4af37');
+          drawCornerTriangle(W, H - 145, W - 165, H, W, H - 165, '#d4af37');
+
+          // Top-right & bottom-left subtle gold accent triangles
+          drawCornerTriangle(W, 0, W - 130, 0, W, 130, 'rgba(212, 175, 55, 0.25)');
+          drawCornerTriangle(0, H, 130, H, 0, H - 130, 'rgba(212, 175, 55, 0.25)');
+
+          // 3. Triple ornamental diploma border
+          ctx.strokeStyle = '#064e3b';
+          ctx.lineWidth = 10;
+          ctx.strokeRect(46, 46, W - 92, H - 92);
+          ctx.strokeStyle = '#c9a227';
+          ctx.lineWidth = 3.5;
+          ctx.strokeRect(64, 64, W - 128, H - 128);
+          ctx.strokeStyle = 'rgba(15, 76, 92, 0.35)';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(76, 76, W - 152, H - 152);
+
+          // Delicate corner diamond flourishes inside border
+          [[92,92],[W-92,92],[92,H-92],[W-92,H-92]].forEach(([cx, cy]) => {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillStyle = '#c9a227';
+            ctx.fillRect(-7, -7, 14, 14);
+            ctx.restore();
+          });
+
+          // 4. Faint centered watermark crest
+          ctx.save();
+          ctx.strokeStyle = 'rgba(201, 162, 39, 0.08)';
+          ctx.lineWidth = 18;
+          ctx.beginPath();
+          ctx.arc(W / 2, H / 2 + 10, 290, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(W / 2, H / 2 + 10, 260, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // 5. Academy Logo & Header
+          let topY = 122;
+          if (logoImg) {
+            ctx.save();
+            ctx.shadowColor = 'rgba(6, 78, 59, 0.18)';
+            ctx.shadowBlur = 16;
+            ctx.shadowOffsetY = 4;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(W / 2, topY + 46, 52, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(W / 2, topY + 46, 48, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+            ctx.drawImage(logoImg, W / 2 - 48, topY - 2, 96, 96);
+            ctx.restore();
+
+            ctx.strokeStyle = '#c9a227';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(W / 2, topY + 46, 50, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = '#064e3b';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(W / 2, topY + 46, 55, 0, Math.PI * 2);
+            ctx.stroke();
+            topY += 132;
+          } else {
+            topY += 36;
+          }
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#064e3b';
+          ctx.font = 'bold 42px Georgia, serif';
+          ctx.fillText(academy.toUpperCase(), W / 2, topY);
+          if (subtitle) {
+            ctx.fillStyle = '#475569';
+            ctx.font = '500 19px Arial, sans-serif';
+            ctx.fillText(subtitle.slice(0, 95), W / 2, topY + 30);
+          }
+
+          // Ornamental divider with center gold diamond
+          const divY = topY + 54;
+          ctx.strokeStyle = '#c9a227';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(420, divY); ctx.lineTo(W / 2 - 22, divY); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(W / 2 + 22, divY); ctx.lineTo(W - 420, divY); ctx.stroke();
+          ctx.save();
+          ctx.translate(W / 2, divY);
+          ctx.rotate(Math.PI / 4);
+          ctx.fillStyle = '#c9a227';
+          ctx.fillRect(-7, -7, 14, 14);
+          ctx.restore();
+
+          // 6. Grand Title
+          ctx.fillStyle = '#0f4c5c';
+          ctx.font = 'bold 62px Georgia, serif';
+          ctx.fillText('CERTIFICATE', W / 2, divY + 72);
+
+          // Gold ribbon sub-title
+          ctx.fillStyle = '#064e3b';
+          ctx.beginPath();
+          ctx.roundRect(W / 2 - 210, divY + 86, 420, 38, 19);
+          ctx.fill();
+          ctx.strokeStyle = '#d4af37';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#fef3c7';
+          ctx.font = 'bold 19px Arial, sans-serif';
+          ctx.fillText('O F   A C H I E V E M E N T', W / 2, divY + 112);
+
+          ctx.fillStyle = '#475569';
+          ctx.font = 'italic 25px Georgia, serif';
+          ctx.fillText('This certificate is proudly presented to', W / 2, divY + 166);
+
+          // 7. Prominent Student Name with tapered gold rule
+          ctx.save();
+          ctx.shadowColor = 'rgba(15, 76, 92, 0.14)';
+          ctx.shadowBlur = 8;
+          ctx.shadowOffsetY = 2;
+          ctx.fillStyle = '#0b3a47';
+          ctx.font = 'italic bold 72px Georgia, serif';
+          ctx.fillText(stuName, W / 2, divY + 244);
+          ctx.restore();
+
+          const ulGrad = ctx.createLinearGradient(340, 0, W - 340, 0);
+          ulGrad.addColorStop(0, 'rgba(201,162,39,0)');
+          ulGrad.addColorStop(0.5, '#c9a227');
+          ulGrad.addColorStop(1, 'rgba(201,162,39,0)');
+          ctx.fillStyle = ulGrad;
+          ctx.fillRect(340, divY + 258, W - 680, 3.5);
+
+          ctx.fillStyle = '#334155';
+          ctx.font = '600 24px Arial, sans-serif';
+          ctx.fillText(`Class / Batch: ${clsBatch}    •    Roll No.: ${stuRoll}`, W / 2, divY + 300);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '500 25px Georgia, serif';
+          ctx.fillText(`in recognition of outstanding performance in`, W / 2, divY + 338);
+          ctx.fillStyle = '#064e3b';
+          ctx.font = 'bold 28px Georgia, serif';
+          ctx.fillText(examName, W / 2, divY + 374);
+
+          // 8. Three elegant Score Cards (Exam % | Attendance % | Final Combined)
+          const cardY = divY + 398;
+          const cardH = 82;
+          const cardGap = 24;
+          const cardWs = [245, 245, 360];
+          const totalCW = cardWs[0] + cardWs[1] + cardWs[2] + cardGap * 2;
+          let cxCard = (W - totalCW) / 2;
+          const cards = [
+            { label: 'EXAM SCORE', val: `${totals.examPct}%`, sub: `${totals.totalGot} / ${totals.totalFull}`, dark: false },
+            { label: 'ATTENDANCE', val: `${totals.attPct}%`, sub: totals.attWorking > 0 ? `${totals.attAttended}/${totals.attWorking} days` : 'Recorded', dark: false },
+            { label: 'FINAL COMBINED RESULT', val: `${totals.overallPct}%  •  ${totals.grade}`, sub: `GPA ${totals.gpa}  •  ${totals.passed ? 'PASSED' : 'FAILED'}`, dark: true }
+          ];
+          cards.forEach((cd, i) => {
+            const cw = cardWs[i];
+            ctx.save();
+            ctx.fillStyle = cd.dark ? '#064e3b' : '#ffffff';
+            ctx.strokeStyle = cd.dark ? '#d4af37' : '#cbd5e1';
+            ctx.lineWidth = cd.dark ? 3 : 2;
+            ctx.beginPath();
+            ctx.roundRect(cxCard, cardY, cw, cardH, 14);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = cd.dark ? '#fde68a' : '#64748b';
+            ctx.font = 'bold 14px Arial, sans-serif';
+            ctx.fillText(cd.label, cxCard + cw / 2, cardY + 24);
+            ctx.fillStyle = cd.dark ? '#ffffff' : '#0f4c5c';
+            ctx.font = 'bold 28px Georgia, serif';
+            ctx.fillText(cd.val, cxCard + cw / 2, cardY + 55);
+            ctx.fillStyle = cd.dark ? '#d1fae5' : '#475569';
+            ctx.font = '600 13px Arial, sans-serif';
+            ctx.fillText(cd.sub, cxCard + cw / 2, cardY + 73);
+            cxCard += cw + cardGap;
+          });
+
+          // 9. Remark line (word-wrapped cleanly)
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#475569';
+          ctx.font = 'italic 22px Georgia, serif';
+          drawCenteredWrappedText(remark, W / 2, cardY + cardH + 34, W - 400, 29);
+
+          // 10. Gold Rosette Seal of Excellence (center bottom)
+          const sealX = W / 2, sealY = H - 170;
+          // Twin emerald ribbons behind seal
+          ctx.fillStyle = '#064e3b';
+          ctx.beginPath();
+          ctx.moveTo(sealX - 24, sealY + 12); ctx.lineTo(sealX - 44, sealY + 96); ctx.lineTo(sealX - 20, sealY + 80); ctx.lineTo(sealX - 2, sealY + 98); ctx.lineTo(sealX + 4, sealY + 12);
+          ctx.closePath(); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(sealX + 24, sealY + 12); ctx.lineTo(sealX + 44, sealY + 96); ctx.lineTo(sealX + 20, sealY + 80); ctx.lineTo(sealX + 2, sealY + 98); ctx.lineTo(sealX - 4, sealY + 12);
+          ctx.closePath(); ctx.fill();
+
+          // Scalloped gold rosette circle
+          const spikes = 24, rOuter = 54, rInner = 46;
+          ctx.save();
+          ctx.shadowColor = 'rgba(180, 83, 9, 0.28)';
+          ctx.shadowBlur = 12;
+          ctx.fillStyle = '#d4af37';
+          ctx.beginPath();
+          for (let i = 0; i < spikes * 2; i++) {
+            const r = i % 2 === 0 ? rOuter : rInner;
+            const ang = (i * Math.PI) / spikes;
+            const px = sealX + Math.cos(ang) * r;
+            const py = sealY + Math.sin(ang) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // Inner foil rings
+          const sg = ctx.createRadialGradient(sealX - 12, sealY - 14, 5, sealX, sealY, 44);
+          sg.addColorStop(0, '#fef08a');
+          sg.addColorStop(0.6, '#d4af37');
+          sg.addColorStop(1, '#a16207');
+          ctx.fillStyle = sg;
+          ctx.beginPath(); ctx.arc(sealX, sealY, 42, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fef9c3'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(sealX, sealY, 36, 0, Math.PI * 2); ctx.stroke();
+
+          ctx.fillStyle = '#451a03';
+          ctx.font = 'bold 12px Arial, sans-serif';
+          ctx.fillText('OFFICIAL', sealX, sealY - 10);
+          ctx.font = 'bold 15px Georgia, serif';
+          ctx.fillText('AWARD', sealX, sealY + 7);
+          ctx.font = 'bold 11px Arial, sans-serif';
+          ctx.fillText('SEAL', sealX, sealY + 23);
+
+          // 11. Date & Signature Lines
+          const sigY = H - 146;
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(195, sigY); ctx.lineTo(505, sigY); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(W - 505, sigY); ctx.lineTo(W - 195, sigY); ctx.stroke();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 22px Georgia, serif';
+          ctx.fillText(issueDate, 350, sigY - 12);
+          ctx.fillStyle = '#475569';
+          ctx.font = 'bold 17px Arial, sans-serif';
+          ctx.fillText('DATE OF ISSUE', 350, sigY + 28);
+          ctx.fillText(signTitle.toUpperCase(), W - 350, sigY + 28);
+          ctx.fillStyle = '#64748b';
+          ctx.font = 'italic 16px Georgia, serif';
+          ctx.fillText(academy, W - 350, sigY + 52);
+        } else {
+          // Portrait Official Marksheet (1200 x 1600)
+          const W = 1200, H = 1600;
+          canvas.width = W; canvas.height = H;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, W, H);
+
+          // Outer border
+          ctx.strokeStyle = '#0f4c5c';
+          ctx.lineWidth = 8;
+          ctx.strokeRect(28, 28, W - 56, H - 56);
+          ctx.strokeStyle = '#d4af37';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(40, 40, W - 80, H - 80);
+
+          // Top banner
+          const grad = ctx.createLinearGradient(40, 40, W - 40, 250);
+          grad.addColorStop(0, '#064e3b');
+          grad.addColorStop(1, '#0f4c5c');
+          ctx.fillStyle = grad;
+          ctx.fillRect(40, 40, W - 80, 210);
+
+          if (logoImg) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(140, 145, 56, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+            ctx.drawImage(logoImg, 84, 89, 112, 112);
+            ctx.restore();
+            ctx.strokeStyle = '#d4af37';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(140, 145, 57, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 48px Georgia, serif';
+          ctx.fillText(academy, W / 2 + (logoImg ? 35 : 0), 125);
+          if (subtitle) {
+            ctx.fillStyle = '#fef3c7';
+            ctx.font = '500 20px Arial, sans-serif';
+            ctx.fillText(subtitle.slice(0, 72), W / 2 + (logoImg ? 35 : 0), 162);
+          }
+          ctx.fillStyle = '#d4af37';
+          ctx.font = 'bold 26px Arial, sans-serif';
+          ctx.fillText('OFFICIAL ACADEMIC MARKSHEET', W / 2 + (logoImg ? 35 : 0), 210);
+
+          // Student Info Box
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+          ctx.fillRect(80, 290, W - 160, 165);
+          ctx.strokeRect(80, 290, W - 160, 165);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#475569';
+          ctx.font = 'bold 20px Arial, sans-serif';
+          ctx.fillText('STUDENT NAME', 110, 330);
+          ctx.fillText('CLASS / BATCH', 110, 405);
+          ctx.fillText('ROLL NO.', 680, 330);
+          ctx.fillText('ISSUE DATE', 680, 405);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 28px Arial, sans-serif';
+          ctx.fillText(stuName.slice(0, 28), 110, 366);
+          ctx.fillText(clsBatch.slice(0, 28), 110, 440);
+          ctx.fillText(stuRoll, 680, 366);
+          ctx.fillText(issueDate, 680, 440);
+
+          // Exam Name heading
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#0f4c5c';
+          ctx.font = 'bold 30px Arial, sans-serif';
+          ctx.fillText(examName, W / 2, 515);
+
+          // Subjects Table
+          const tx = 80, tw = W - 160, rowH = 58;
+          let ty = 550;
+          const cols = [
+            { label: 'SL', w: 70, align: 'center' },
+            { label: 'SUBJECT NAME', w: 470, align: 'left' },
+            { label: 'FULL MARKS', w: 145, align: 'center' },
+            { label: 'OBTAINED', w: 145, align: 'center' },
+            { label: '%', w: 105, align: 'center' },
+            { label: 'GRADE', w: 105, align: 'center' }
+          ];
+
+          ctx.fillStyle = '#0f4c5c';
+          ctx.fillRect(tx, ty, tw, 54);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 19px Arial, sans-serif';
+          let cx = tx;
+          cols.forEach((c) => {
+            ctx.textAlign = c.align;
+            const px = c.align === 'center' ? cx + c.w / 2 : cx + 16;
+            ctx.fillText(c.label, px, ty + 34);
+            cx += c.w;
+          });
+          ty += 54;
+
+          const displayRows = totals.rows.slice(0, 12);
+          displayRows.forEach((r, idx) => {
+            ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+            ctx.fillRect(tx, ty, tw, rowH);
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(tx, ty, tw, rowH);
+
+            let rx = tx;
+            const vals = [String(idx + 1), r.name, String(r.full), String(r.got), r.pct + '%', r.grade];
+            cols.forEach((c, ci) => {
+              ctx.textAlign = c.align;
+              const px = c.align === 'center' ? rx + c.w / 2 : rx + 16;
+              ctx.fillStyle = ci === 5 ? (r.pass ? '#047857' : '#be123c') : '#0f172a';
+              ctx.font = (ci === 1 || ci === 3 || ci === 5) ? 'bold 21px Arial, sans-serif' : '500 21px Arial, sans-serif';
+              ctx.fillText(String(vals[ci]).slice(0, 30), px, ty + 36);
+              rx += c.w;
+            });
+            ty += rowH;
+          });
+
+          // Attendance & Combined Weighting Strip
+          const wtY = Math.max(ty + 30, 1065);
+          const attDaysText = totals.attWorking > 0 ? `${totals.attAttended}/${totals.attWorking} days (${totals.attPct}%)` : `${totals.attPct}%`;
+          ctx.fillStyle = '#ecfdf5';
+          ctx.strokeStyle = '#059669';
+          ctx.lineWidth = 2;
+          ctx.fillRect(tx, wtY, tw, 64);
+          ctx.strokeRect(tx, wtY, tw, 64);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#064e3b';
+          ctx.font = 'bold 21px Arial, sans-serif';
+          ctx.fillText(`Exam (${totals.examW}%): ${totals.totalGot}/${totals.totalFull} = ${totals.examPct}%     |     Attendance (${totals.attW}%): ${attDaysText}`, W / 2, wtY + 40);
+
+          // Summary Box (Final Combined Result)
+          const sumY = wtY + 84;
+          ctx.fillStyle = '#f0fdfa';
+          ctx.strokeStyle = '#0f4c5c';
+          ctx.lineWidth = 3;
+          ctx.fillRect(tx, sumY, tw, 128);
+          ctx.strokeRect(tx, sumY, tw, 128);
+
+          const sumItems = [
+            { k: 'EXAM %', v: `${totals.examPct}%`, col: '#0f4c5c' },
+            { k: 'ATTENDANCE %', v: `${totals.attPct}%`, col: '#047857' },
+            { k: 'FINAL %', v: `${totals.overallPct}%`, col: '#0f4c5c' },
+            { k: 'GRADE / GPA', v: `${totals.grade} (${totals.gpa})`, col: totals.passed ? '#047857' : '#be123c' },
+            { k: 'STATUS', v: totals.passed ? 'PASSED' : 'FAILED', col: totals.passed ? '#047857' : '#be123c' }
+          ];
+          const sw = tw / sumItems.length;
+          sumItems.forEach((it, idx) => {
+            const sx = tx + sw * idx + sw / 2;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 16px Arial, sans-serif';
+            ctx.fillText(it.k, sx, sumY + 44);
+            ctx.fillStyle = it.col;
+            ctx.font = 'bold 31px Arial, sans-serif';
+            ctx.fillText(it.v, sx, sumY + 94);
+          });
+
+          // Remark
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#475569';
+          ctx.font = 'italic 21px Georgia, serif';
+          drawCenteredWrappedText(`"${remark}"`, W / 2, sumY + 178, tw - 40, 30);
+
+          // Signatures
+          const sigY = H - 150;
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(120, sigY); ctx.lineTo(420, sigY); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(W - 420, sigY); ctx.lineTo(W - 120, sigY); ctx.stroke();
+          ctx.fillStyle = '#334155';
+          ctx.font = 'bold 20px Arial, sans-serif';
+          ctx.fillText('Guardian Signature', 270, sigY + 34);
+          ctx.fillText(signTitle, W - 270, sigY + 34);
+        }
+      }
+
+      async function downloadDocPng(type) {
+        const stuName = ((document.getElementById('docStudentName').value || '').trim() || 'Student').replace(/[^a-zA-Z0-9_-]+/g, '_');
+        const off = document.createElement('canvas');
+        await drawDocCanvas(type, off);
+        const url = off.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${type === 'certificate' ? 'Certificate' : 'Marksheet'}_${stuName}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`${type === 'certificate' ? 'Certificate' : 'Marksheet'} downloaded!`);
+      }
+
+      document.getElementById('docPickStudent').addEventListener('change', (e) => {
+        const sid = e.target.value;
+        if (sid) {
+          const s = state.students.find((x) => x.id === sid);
+          if (s) {
+            document.getElementById('docStudentName').value = s.name || '';
+            document.getElementById('docStudentRoll').value = s.roll !== undefined ? String(s.roll) : '';
+            document.getElementById('docClassBatch').value = `${s.className}${s.subfolder ? ' (' + s.subfolder + ')' : ''}`;
+          }
+        }
+        syncDocAttendanceFromApp();
+        renderDocSummaryStrip(getDocTotals());
+        drawDocCanvas(docPreviewType);
+      });
+
+      document.getElementById('docAttMonth').addEventListener('change', () => {
+        syncDocAttendanceFromApp();
+        renderDocSummaryStrip(getDocTotals());
+        drawDocCanvas(docPreviewType);
+      });
+      document.getElementById('docUseAllAtt').addEventListener('change', () => {
+        syncDocAttendanceFromApp();
+        renderDocSummaryStrip(getDocTotals());
+        drawDocCanvas(docPreviewType);
+      });
+      document.getElementById('docAttPct').addEventListener('input', () => {
+        docAttMeta = { ...docAttMeta, pct: Math.max(0, Math.min(100, Number(document.getElementById('docAttPct').value) || 0)), source: 'manual' };
+        renderDocSummaryStrip(getDocTotals());
+        drawDocCanvas(docPreviewType);
+      });
+      document.getElementById('docExamWeight').addEventListener('input', () => {
+        const ew = Math.max(0, Math.min(100, Number(document.getElementById('docExamWeight').value) || 0));
+        document.getElementById('docAttWeight').value = String(100 - ew);
+        renderDocSummaryStrip(getDocTotals());
+        drawDocCanvas(docPreviewType);
+      });
+      document.getElementById('docAttWeight').addEventListener('input', () => {
+        const aw = Math.max(0, Math.min(100, Number(document.getElementById('docAttWeight').value) || 0));
+        document.getElementById('docExamWeight').value = String(100 - aw);
+        renderDocSummaryStrip(getDocTotals());
+        drawDocCanvas(docPreviewType);
+      });
+
+      ['docStudentName', 'docStudentRoll', 'docClassBatch', 'docExamName', 'docIssueDate', 'docSignTitle', 'docRemark'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => drawDocCanvas(docPreviewType));
+        if (el && el.type === 'date') el.addEventListener('change', () => drawDocCanvas(docPreviewType));
+      });
+
+      document.getElementById('btnDocAddSubject').addEventListener('click', () => {
+        docSubjects.push({ name: 'New Subject', full: 100, got: 0 });
+        renderDocSubjectsTable();
+        drawDocCanvas(docPreviewType);
+      });
+
+      document.getElementById('docSubjectsBody').addEventListener('input', (e) => {
+        const inp = e.target.closest('[data-doc-sub-field]');
+        if (!inp) return;
+        const idx = Number(inp.dataset.docSubIdx);
+        const field = inp.dataset.docSubField;
+        if (!docSubjects[idx]) return;
+        docSubjects[idx][field] = field === 'name' ? inp.value : Number(inp.value || 0);
+        const totals = getDocTotals();
+        const rowEl = inp.closest('tr');
+        if (rowEl && totals.rows[idx]) {
+          const cells = rowEl.querySelectorAll('td');
+          if (cells[3]) cells[3].textContent = totals.rows[idx].pct + '%';
+          if (cells[4]) cells[4].innerHTML = `<span class="px-2 py-0.5 rounded-full text-xs font-bold ${totals.rows[idx].pass ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${totals.rows[idx].grade}</span>`;
+        }
+        renderDocSummaryStrip(totals);
+        drawDocCanvas(docPreviewType);
+      });
+
+      document.getElementById('docSubjectsBody').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-doc-sub-del]');
+        if (!delBtn) return;
+        const idx = Number(delBtn.dataset.docSubDel);
+        if (docSubjects.length <= 1) {
+          showToast('Keep at least 1 subject row.');
+          return;
+        }
+        docSubjects.splice(idx, 1);
+        renderDocSubjectsTable();
+        drawDocCanvas(docPreviewType);
+      });
+
+      document.getElementById('btnPreviewMarksheet').addEventListener('click', () => {
+        docPreviewType = 'marksheet';
+        drawDocCanvas('marksheet');
+      });
+      document.getElementById('btnPreviewCertificate').addEventListener('click', () => {
+        docPreviewType = 'certificate';
+        drawDocCanvas('certificate');
+      });
+      document.getElementById('btnDownloadMarksheet').addEventListener('click', () => downloadDocPng('marksheet'));
+      document.getElementById('btnDownloadCertificate').addEventListener('click', () => downloadDocPng('certificate'));
       document.getElementById('resMonthInput').addEventListener('change', () => {
         if (resMode === 'combined') renderCombinedReport();
         else renderMonthlyConsolidated();
