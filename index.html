@@ -480,9 +480,24 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label for="docPickStudent" class="block text-xs font-semibold text-slate-600 mb-1">Quick Fill Student (Optional)</label>
-              <select id="docPickStudent" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]"></select>
+              <label for="docClassFilter" class="block text-xs font-semibold text-slate-600 mb-1">Select Class</label>
+              <select id="docClassFilter" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]"></select>
             </div>
+            <div>
+              <label for="docSubFilter" class="block text-xs font-semibold text-slate-600 mb-1">Sub-folder / Batch</label>
+              <select id="docSubFilter" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]"></select>
+            </div>
+            <div>
+              <label for="docPickStudent" class="block text-xs font-semibold text-slate-600 mb-1">Quick Fill Student</label>
+              <select id="docPickStudent" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]"></select>
+            </div>
+            <div>
+              <label for="docClassBatch" class="block text-xs font-semibold text-slate-600 mb-1">Class / Batch Label (Print)</label>
+              <input id="docClassBatch" type="text" placeholder="e.g., Class 10 (Special)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label for="docStudentName" class="block text-xs font-semibold text-slate-600 mb-1">Student Name *</label>
               <input id="docStudentName" type="text" placeholder="e.g., Anisha Tahsin" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
@@ -492,17 +507,6 @@
               <input id="docStudentRoll" type="text" placeholder="e.g., 1" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
             </div>
             <div>
-              <label for="docClassBatch" class="block text-xs font-semibold text-slate-600 mb-1">Class / Batch</label>
-              <input id="docClassBatch" type="text" placeholder="e.g., Class 10 (Special)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="lg:col-span-2">
-              <label for="docExamName" class="block text-xs font-semibold text-slate-600 mb-1">Exam / Assessment Name *</label>
-              <input id="docExamName" type="text" value="Annual Assessment 2026" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
-            </div>
-            <div>
               <label for="docIssueDate" class="block text-xs font-semibold text-slate-600 mb-1">Issue Date</label>
               <input id="docIssueDate" type="date" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
             </div>
@@ -510,6 +514,11 @@
               <label for="docSignTitle" class="block text-xs font-semibold text-slate-600 mb-1">Signatory Title</label>
               <input id="docSignTitle" type="text" value="Founder &amp; Teacher" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
             </div>
+          </div>
+
+          <div>
+            <label for="docExamName" class="block text-xs font-semibold text-slate-600 mb-1">Exam / Assessment Name *</label>
+            <input id="docExamName" type="text" value="Annual Assessment 2026" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
           </div>
 
           <div>
@@ -543,9 +552,30 @@
 
           <!-- Custom Subjects & Marks Table -->
           <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wide text-slate-600">Subjects &amp; Marks</span>
-              <button type="button" id="btnDocAddSubject" class="px-3 py-1.5 rounded-lg bg-[#064e3b] hover:bg-[#053e2f] text-white text-xs font-semibold cursor-pointer">+ Add Subject</button>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wide text-slate-600">Subjects / Exams &amp; Marks</span>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btnDocAddExam" class="px-3 py-1.5 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-xs font-semibold cursor-pointer">+ Add Exam</button>
+                <button type="button" id="btnDocAddSubject" class="px-3 py-1.5 rounded-lg bg-[#064e3b] hover:bg-[#053e2f] text-white text-xs font-semibold cursor-pointer">+ Add Subject</button>
+              </div>
+            </div>
+            <!-- Inline Multi-Select Exam Picker Panel -->
+            <div id="docExamPickerPanel" class="hidden rounded-xl border border-teal-200 bg-teal-50/50 p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-xs font-bold text-[#0f4c5c] uppercase tracking-wide">Select Exams from Saved Records</h4>
+                  <p id="docExamPickerScope" class="text-[11px] text-slate-500">Showing exams for selected class &amp; batch.</p>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                  <button type="button" id="btnDocExamSelectAll" class="px-2.5 py-1 rounded-md bg-white border border-slate-300 hover:bg-slate-50 font-semibold text-slate-700 cursor-pointer">Select All</button>
+                  <button type="button" id="btnDocExamClearAll" class="px-2.5 py-1 rounded-md bg-white border border-slate-300 hover:bg-slate-50 font-semibold text-slate-700 cursor-pointer">Clear</button>
+                </div>
+              </div>
+              <div id="docExamPickerList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1"></div>
+              <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-teal-200/70">
+                <button type="button" id="btnDocExamPickerCancel" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">Close</button>
+                <button type="button" id="btnDocExamApply" class="px-3.5 py-1.5 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-xs font-bold cursor-pointer">Add Selected Exams</button>
+              </div>
             </div>
             <div class="overflow-x-auto rounded-lg border border-slate-200">
               <table class="w-full text-left border-collapse text-sm">
@@ -3435,18 +3465,117 @@
         `;
       }
 
+      function populateDocSubFilter(keepVal) {
+        const clsEl = document.getElementById('docClassFilter');
+        const subEl = document.getElementById('docSubFilter');
+        if (!clsEl || !subEl) return;
+        const cls = clsEl.value || state.settings.classes[0];
+        const prev = keepVal ? subEl.value : 'ALL';
+        const fromCfg = (state.subfolders && state.subfolders[cls]) || [];
+        const fromStu = state.students.filter((s) => s.className === cls && s.subfolder).map((s) => s.subfolder);
+        const allSubs = Array.from(new Set([...fromCfg, ...fromStu]));
+        subEl.innerHTML = `<option value="ALL">All Batches</option>` + allSubs.map((sub) => `<option value="${sub.replace(/"/g, '&quot;')}">${sub}</option>`).join('');
+        if (prev && (prev === 'ALL' || allSubs.includes(prev))) subEl.value = prev;
+        else subEl.value = 'ALL';
+      }
+
+      function populateDocStudentPicker(keepVal) {
+        const clsEl = document.getElementById('docClassFilter');
+        const subEl = document.getElementById('docSubFilter');
+        const pickSel = document.getElementById('docPickStudent');
+        if (!clsEl || !subEl || !pickSel) return;
+        const cls = clsEl.value || state.settings.classes[0];
+        const sub = subEl.value || 'ALL';
+        const prev = keepVal ? pickSel.value : '';
+        const filtered = state.students
+          .filter((s) => s.className === cls && (sub === 'ALL' || (s.subfolder || '') === sub))
+          .sort((a, b) => a.roll - b.roll);
+        pickSel.innerHTML = `<option value="">-- Custom / Manual Entry (${filtered.length}) --</option>` +
+          filtered.map((s) => `<option value="${s.id}">Roll ${s.roll} — ${s.name}${s.subfolder && sub === 'ALL' ? ' (' + s.subfolder + ')' : ''}</option>`).join('');
+        if (prev && filtered.some((s) => s.id === prev)) pickSel.value = prev;
+        else pickSel.value = '';
+      }
+
+      function syncDocLinkedExamScoresForStudent() {
+        const sid = (document.getElementById('docPickStudent') && document.getElementById('docPickStudent').value) || '';
+        if (!sid) return;
+        let changed = false;
+        docSubjects.forEach((row) => {
+          if (!row.examId) return;
+          const ex = (state.exams || []).find((e) => e.id === row.examId);
+          if (!ex) return;
+          const raw = ex.scores && ex.scores[sid] !== undefined ? Number(ex.scores[sid]) : 0;
+          row.full = Number(ex.totalMarks) || row.full;
+          row.got = isNaN(raw) ? 0 : raw;
+          changed = true;
+        });
+        if (changed) renderDocSubjectsTable();
+      }
+
+      function renderDocExamPickerList() {
+        const cls = document.getElementById('docClassFilter').value || state.settings.classes[0];
+        const sub = document.getElementById('docSubFilter').value || 'ALL';
+        const sid = document.getElementById('docPickStudent').value || '';
+        const scopeEl = document.getElementById('docExamPickerScope');
+        const listEl = document.getElementById('docExamPickerList');
+        if (!listEl) return;
+
+        const label = sub === 'ALL' ? cls : `${cls} (${sub})`;
+        if (scopeEl) scopeEl.textContent = `Showing saved exams for ${label}${sid ? ' (with selected student score)' : ''}.`;
+
+        const matchingExams = (state.exams || [])
+          .filter((e) => examMatchesScope(e, cls, sub, 'ALL'))
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        if (matchingExams.length === 0) {
+          listEl.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-500">No saved exams found for <strong>${label}</strong> yet.</div>`;
+          return;
+        }
+
+        const existingIds = new Set(docSubjects.map((r) => r.examId).filter(Boolean));
+        listEl.innerHTML = matchingExams.map((ex) => {
+          const checked = existingIds.has(ex.id) ? 'checked' : '';
+          const hasStuScore = sid && ex.scores && ex.scores[sid] !== undefined && ex.scores[sid] !== '';
+          const scoreBadge = sid
+            ? (hasStuScore
+              ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">${ex.scores[sid]}/${ex.totalMarks}</span>`
+              : `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-semibold">No score</span>`)
+            : `<span class="px-1.5 py-0.5 rounded bg-teal-100 text-[#0f4c5c] text-[10px] font-bold">/${ex.totalMarks}</span>`;
+          return `
+            <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-white border border-slate-200 hover:border-[#0f4c5c] cursor-pointer text-xs">
+              <input type="checkbox" data-doc-pick-exam="${ex.id}" ${checked} class="mt-0.5 rounded border-slate-300 text-[#0f4c5c] focus:ring-[#0f4c5c]" />
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-slate-800 truncate">${ex.title}</div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-slate-500">
+                  <span>${ex.date || 'No date'}</span>
+                  ${scoreBadge}
+                </div>
+              </div>
+            </label>
+          `;
+        }).join('');
+      }
+
       function initDocGeneratorView() {
         const dtEl = document.getElementById('docIssueDate');
         if (dtEl && !dtEl.value) dtEl.value = TODAY_STR;
         const mEl = document.getElementById('docAttMonth');
         if (mEl && !mEl.value) mEl.value = CURRENT_MONTH;
-        const pickSel = document.getElementById('docPickStudent');
-        if (pickSel) {
-          const prev = pickSel.value;
-          const sorted = [...state.students].sort((a, b) => (a.className || '').localeCompare(b.className || '') || (a.roll - b.roll));
-          pickSel.innerHTML = `<option value="">-- Custom / Manual Entry --</option>` +
-            sorted.map((s) => `<option value="${s.id}">${s.className}${s.subfolder ? ' (' + s.subfolder + ')' : ''} • Roll ${s.roll} — ${s.name}</option>`).join('');
-          if (prev) pickSel.value = prev;
+        const clsEl = document.getElementById('docClassFilter');
+        if (clsEl) {
+          const prevCls = clsEl.value;
+          clsEl.innerHTML = state.settings.classes.map((c) => `<option value="${c}">${c}</option>`).join('');
+          if (prevCls && state.settings.classes.includes(prevCls)) clsEl.value = prevCls;
+          else if (document.getElementById('resClassSelect') && document.getElementById('resClassSelect').value) {
+            clsEl.value = document.getElementById('resClassSelect').value;
+          }
+        }
+        populateDocSubFilter(true);
+        populateDocStudentPicker(true);
+        if (!document.getElementById('docClassBatch').value) {
+          const c = document.getElementById('docClassFilter').value || '';
+          const s = document.getElementById('docSubFilter').value || 'ALL';
+          document.getElementById('docClassBatch').value = s !== 'ALL' ? `${c} (${s})` : c;
         }
         syncDocAttendanceFromApp();
         renderDocSubjectsTable();
@@ -4006,6 +4135,32 @@
         showToast(`${type === 'certificate' ? 'Certificate' : 'Marksheet'} downloaded!`);
       }
 
+      document.getElementById('docClassFilter').addEventListener('change', () => {
+        populateDocSubFilter(false);
+        populateDocStudentPicker(false);
+        const cls = document.getElementById('docClassFilter').value || '';
+        document.getElementById('docClassBatch').value = cls;
+        if (!document.getElementById('docExamPickerPanel').classList.contains('hidden')) {
+          renderDocExamPickerList();
+        }
+        syncDocAttendanceFromApp();
+        renderDocSummaryStrip(getDocTotals());
+        drawDocCanvas(docPreviewType);
+      });
+
+      document.getElementById('docSubFilter').addEventListener('change', () => {
+        populateDocStudentPicker(false);
+        const cls = document.getElementById('docClassFilter').value || '';
+        const sub = document.getElementById('docSubFilter').value || 'ALL';
+        document.getElementById('docClassBatch').value = sub !== 'ALL' ? `${cls} (${sub})` : cls;
+        if (!document.getElementById('docExamPickerPanel').classList.contains('hidden')) {
+          renderDocExamPickerList();
+        }
+        syncDocAttendanceFromApp();
+        renderDocSummaryStrip(getDocTotals());
+        drawDocCanvas(docPreviewType);
+      });
+
       document.getElementById('docPickStudent').addEventListener('change', (e) => {
         const sid = e.target.value;
         if (sid) {
@@ -4015,10 +4170,62 @@
             document.getElementById('docStudentRoll').value = s.roll !== undefined ? String(s.roll) : '';
             document.getElementById('docClassBatch').value = `${s.className}${s.subfolder ? ' (' + s.subfolder + ')' : ''}`;
           }
+          syncDocLinkedExamScoresForStudent();
+        }
+        if (!document.getElementById('docExamPickerPanel').classList.contains('hidden')) {
+          renderDocExamPickerList();
         }
         syncDocAttendanceFromApp();
         renderDocSummaryStrip(getDocTotals());
         drawDocCanvas(docPreviewType);
+      });
+
+      document.getElementById('btnDocAddExam').addEventListener('click', () => {
+        const panel = document.getElementById('docExamPickerPanel');
+        const opening = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden');
+        if (opening) renderDocExamPickerList();
+      });
+
+      document.getElementById('btnDocExamPickerCancel').addEventListener('click', () => {
+        document.getElementById('docExamPickerPanel').classList.add('hidden');
+      });
+
+      document.getElementById('btnDocExamSelectAll').addEventListener('click', () => {
+        document.querySelectorAll('#docExamPickerList [data-doc-pick-exam]').forEach((cb) => { cb.checked = true; });
+      });
+
+      document.getElementById('btnDocExamClearAll').addEventListener('click', () => {
+        document.querySelectorAll('#docExamPickerList [data-doc-pick-exam]').forEach((cb) => { cb.checked = false; });
+      });
+
+      document.getElementById('btnDocExamApply').addEventListener('click', () => {
+        const checkedIds = Array.from(document.querySelectorAll('#docExamPickerList [data-doc-pick-exam]:checked')).map((el) => el.dataset.docPickExam);
+        if (checkedIds.length === 0) {
+          showToast('Please select at least 1 exam.');
+          return;
+        }
+        const sid = document.getElementById('docPickStudent').value || '';
+        const selectedExamRows = checkedIds.map((id) => {
+          const ex = (state.exams || []).find((e) => e.id === id);
+          if (!ex) return null;
+          const gotVal = (sid && ex.scores && ex.scores[sid] !== undefined && ex.scores[sid] !== '') ? Number(ex.scores[sid]) : 0;
+          return {
+            examId: ex.id,
+            name: ex.title,
+            full: Number(ex.totalMarks) || 100,
+            got: isNaN(gotVal) ? 0 : gotVal
+          };
+        }).filter(Boolean);
+
+        // Keep any custom manually added non-exam rows only if user hasn't left default placeholders
+        const defaultNames = new Set(['English 1st Paper', 'English 2nd Paper', 'Grammar & Writing']);
+        const customRows = docSubjects.filter((r) => !r.examId && !defaultNames.has(r.name));
+        docSubjects = [...selectedExamRows, ...customRows];
+        document.getElementById('docExamPickerPanel').classList.add('hidden');
+        renderDocSubjectsTable();
+        drawDocCanvas(docPreviewType);
+        showToast(`Loaded ${selectedExamRows.length} exam(s) into Marksheet & Certificate!`);
       });
 
       document.getElementById('docAttMonth').addEventListener('change', () => {
