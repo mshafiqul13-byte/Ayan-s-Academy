@@ -2699,7 +2699,7 @@
         }
         updateAttSubMultiLabel();
         if (attMode === 'monthly') renderMonthlyAttendance();
-        else renderAttendanceRows();
+        else renderAttendance();
       });
       document.getElementById('attSubMultiList').addEventListener('change', (e) => {
         const cb = e.target.closest('[data-att-sub-chk]');
@@ -2708,7 +2708,7 @@
         selectedAttSubs = checked;
         updateAttSubMultiLabel();
         if (attMode === 'monthly') renderMonthlyAttendance();
-        else renderAttendanceRows();
+        else renderAttendance();
       });
       document.getElementById('attSubSelect').addEventListener('change', () => {
         if (attMode === 'monthly') renderMonthlyAttendance();
@@ -2815,48 +2815,57 @@
       });
 
       document.getElementById('btnMarkAllPresent').addEventListener('click', () => {
-        Object.keys(draftAttendance).forEach((id) => { draftAttendance[id] = 'Present'; });
+        const batchStudents = getAttBatchStudents();
+        batchStudents.forEach((s) => { draftAttendance[s.id] = 'Present'; });
         document.querySelectorAll('#attTableBody [data-stu-id]').forEach((group) => {
           group.querySelectorAll('.att-pill').forEach((b) => b.classList.toggle('active', b.dataset.status === 'Present'));
         });
-        updateAttendanceSummary(getAttBatchStudents());
+        updateAttendanceSummary(batchStudents);
       });
 
       document.getElementById('btnMarkAllAbsent').addEventListener('click', () => {
-        Object.keys(draftAttendance).forEach((id) => { draftAttendance[id] = 'Absent'; });
+        const batchStudents = getAttBatchStudents();
+        batchStudents.forEach((s) => { draftAttendance[s.id] = 'Absent'; });
         document.querySelectorAll('#attTableBody [data-stu-id]').forEach((group) => {
           group.querySelectorAll('.att-pill').forEach((b) => b.classList.toggle('active', b.dataset.status === 'Absent'));
         });
-        updateAttendanceSummary(getAttBatchStudents());
+        updateAttendanceSummary(batchStudents);
       });
 
       document.getElementById('btnMarkOffDay').addEventListener('click', () => {
-        Object.keys(draftAttendance).forEach((id) => { draftAttendance[id] = 'Off Day'; });
+        const batchStudents = getAttBatchStudents();
+        batchStudents.forEach((s) => { draftAttendance[s.id] = 'Off Day'; });
         document.querySelectorAll('#attTableBody [data-stu-id]').forEach((group) => {
           group.querySelectorAll('.att-pill').forEach((b) => b.classList.toggle('active', b.dataset.status === 'Off Day'));
         });
-        updateAttendanceSummary(getAttBatchStudents());
+        updateAttendanceSummary(batchStudents);
         showToast('Marked as Off Day! Click Save Attendance to confirm.');
       });
 
       document.getElementById('btnSaveAttendance').addEventListener('click', () => {
         const dateStr = document.getElementById('attDateInput').value || TODAY_STR;
+        const batchStudents = getAttBatchStudents();
+        if (batchStudents.length === 0) {
+          showToast('No students selected to save.');
+          return;
+        }
         if (!state.attendance[dateStr]) state.attendance[dateStr] = {};
         if (!state.homework) state.homework = {};
         if (!state.homework[dateStr]) state.homework[dateStr] = {};
         if (!state.contactLogs) state.contactLogs = {};
         if (!state.contactLogs[dateStr]) state.contactLogs[dateStr] = {};
-        Object.assign(state.attendance[dateStr], draftAttendance);
-        Object.assign(state.homework[dateStr], draftHomework);
-        Object.keys(draftContact).forEach((sid) => {
-          state.contactLogs[dateStr][sid] = {
-            status: draftContact[sid].status || '',
-            note: (draftContact[sid].note || '').trim()
+        batchStudents.forEach((s) => {
+          state.attendance[dateStr][s.id] = draftAttendance[s.id] || 'Present';
+          state.homework[dateStr][s.id] = draftHomework[s.id] || 'Yes';
+          const c = draftContact[s.id];
+          state.contactLogs[dateStr][s.id] = {
+            status: (c && c.status) || '',
+            note: ((c && c.note) || '').trim()
           };
         });
         saveState();
         renderAttendance();
-        showToast(`Attendance, Homework & Contact Status saved for ${dateStr}!`);
+        showToast(`Saved ${batchStudents.length} students for ${dateStr}!`);
       });
 
       document.getElementById('btnExportAttCsv').addEventListener('click', () => {
