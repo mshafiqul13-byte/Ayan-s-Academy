@@ -2100,6 +2100,7 @@
               <td class="py-3 px-4 font-bold text-slate-700">${s.roll}</td>
               <td class="py-3 px-4 font-semibold text-slate-900">
               <div>${s.name}</div>
+              ${s.group ? `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold">${s.group}</span>` : ''}
               ${hasAttachmentData(s.attachment) ? `<button type="button" data-open-stu-file="${s.id}" class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-[#0f4c5c] cursor-pointer">&#128206; ${s.attachment.name}</button>` : ''}
             </td>
               <td class="py-3 px-4 text-xs text-slate-500">${s.subfolder || 'Main'}</td>
@@ -2137,6 +2138,16 @@
       }
 
       function updateAttendanceSummary(batchStudents) {
+        const dateStr = document.getElementById('attDateInput').value || TODAY_STR;
+        const grp = (document.getElementById('attGroupSelect') && document.getElementById('attGroupSelect').value) || 'ALL';
+        const savedForDate = state.attendance[dateStr] || {};
+        const savedCount = batchStudents.filter((s) => savedForDate[s.id] !== undefined).length;
+        const savedBadge = batchStudents.length === 0
+          ? ''
+          : (savedCount > 0
+              ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">Saved (${dateStr}) &#10003;</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 text-xs font-bold">Unsaved Draft (${dateStr})</span>`);
+        const grpBadge = grp !== 'ALL' ? `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">${grp}</span>` : '';
         let p = 0, a = 0, l = 0, o = 0;
         batchStudents.forEach((s) => {
           const st = draftAttendance[s.id];
@@ -2146,6 +2157,8 @@
           else if (st === 'Off Day') o++;
         });
         document.getElementById('attSummaryBar').innerHTML = `
+          ${savedBadge}
+          ${grpBadge}
           <span class="text-slate-700">Batch Total: <strong>${batchStudents.length}</strong></span>
           <span class="text-emerald-700">Present: <strong>${p}</strong></span>
           <button type="button" id="btnToggleAbsentSummary" class="px-2 py-0.5 rounded-full border text-xs font-bold cursor-pointer transition ${(document.getElementById('attStatusFilter') && document.getElementById('attStatusFilter').value === 'Absent') ? 'bg-rose-600 text-white border-rose-600' : 'bg-rose-50 text-rose-600 border-rose-200 hover:bg-rose-100'}">Absent: <strong>${a}</strong></button>
@@ -2605,7 +2618,7 @@
           return;
         }
 
-        const dateCols = dates.map((d) => `<th class="py-2.5 px-1.5 text-center text-[11px] font-semibold whitespace-nowrap">${d.slice(8, 10)}</th>`).join('');
+        const dateCols = dates.map((d) => `<th class="py-2.5 px-1.5 text-center text-[11px] font-semibold whitespace-nowrap"><button type="button" data-jump-att-date="${d}" title="Open ${d} in Single Day Attendance" class="px-1 py-0.5 rounded hover:bg-[#0f4c5c] hover:text-white transition cursor-pointer underline decoration-slate-300">${d.slice(8, 10)}</button></th>`).join('');
         headEl.innerHTML = `
           <tr>
             <th class="py-3 px-3">Roll</th>
@@ -2639,7 +2652,7 @@
           return `
             <tr class="hover:bg-slate-50/70">
               <td class="py-2.5 px-3 font-bold text-slate-700">${r.student.roll}</td>
-              <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">${r.student.name}</td>
+              <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">${r.student.name}${r.student.group ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold">${r.student.group}</span>` : ''}</td>
               ${dayCells}
               <td class="py-2.5 px-2 text-center font-semibold text-emerald-700">${r.present}</td>
               <td class="py-2.5 px-2 text-center font-semibold text-rose-700">${r.absent}</td>
@@ -2705,7 +2718,23 @@
         if (attMode === 'monthly') renderMonthlyAttendance();
         else renderAttendance();
       });
-      document.getElementById('attDateInput').addEventListener('change', renderAttendance);
+      document.getElementById('attDateInput').addEventListener('change', () => {
+        const dt = document.getElementById('attDateInput').value;
+        if (dt && dt.length >= 7) {
+          document.getElementById('attMonthInput').value = dt.slice(0, 7);
+        }
+        renderAttendance();
+      });
+      document.getElementById('attMonthlyHead').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-jump-att-date]');
+        if (!btn) return;
+        const targetDate = btn.dataset.jumpAttDate;
+        if (!targetDate) return;
+        document.getElementById('attDateInput').value = targetDate;
+        document.getElementById('attMonthInput').value = targetDate.slice(0, 7);
+        setAttendanceMode('single');
+        showToast(`Opened attendance for ${targetDate}`);
+      });
       document.getElementById('attStatusFilter').addEventListener('change', () => renderAttendanceRows());
       document.getElementById('attSummaryBar').addEventListener('click', (e) => {
         const btn = e.target.closest('#btnToggleAbsentSummary');
