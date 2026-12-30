@@ -624,8 +624,10 @@
           </div>
 
           <div class="flex flex-wrap justify-end gap-2.5 pt-2 border-t border-slate-100">
-            <button type="button" id="btnDownloadMarksheet" class="px-4 py-2.5 rounded-xl bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-sm font-bold cursor-pointer">Download Marksheet (PNG)</button>
-            <button type="button" id="btnDownloadCertificate" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold cursor-pointer">Download Certificate (PNG)</button>
+            <button type="button" id="btnDownloadMarksheetPdf" class="px-4 py-2.5 rounded-xl bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-sm font-bold cursor-pointer">Download Marksheet (PDF)</button>
+            <button type="button" id="btnDownloadCertificatePdf" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold cursor-pointer">Download Certificate (PDF)</button>
+            <button type="button" id="btnDownloadMarksheet" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#0f4c5c] border border-[#0f4c5c]/40 text-xs sm:text-sm font-semibold cursor-pointer">Marksheet (PNG)</button>
+            <button type="button" id="btnDownloadCertificate" class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 text-amber-800 border border-amber-400 text-xs sm:text-sm font-semibold cursor-pointer">Certificate (PNG)</button>
           </div>
         </div>
 
@@ -4283,7 +4285,89 @@
         document.body.appendChild(a);
         a.click();
         a.remove();
-        showToast(`${type === 'certificate' ? 'Certificate' : 'Marksheet'} downloaded!`);
+        showToast(`${type === 'certificate' ? 'Certificate' : 'Marksheet'} downloaded as PNG!`);
+      }
+
+      function buildSinglePagePdfBlob(jpegDataUrl, imgW, imgH, landscape) {
+        const b64 = jpegDataUrl.split(',')[1];
+        const raw = atob(b64);
+        const jpegBytes = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) jpegBytes[i] = raw.charCodeAt(i);
+
+        // Standard A4 dimensions in PDF points (72 pt = 1 in)
+        const pageW = landscape ? 841.89 : 595.28;
+        const pageH = landscape ? 595.28 : 841.89;
+        const pad = 16;
+        const maxW = pageW - pad * 2;
+        const maxH = pageH - pad * 2;
+        const scale = Math.min(maxW / imgW, maxH / imgH);
+        const drawW = +(imgW * scale).toFixed(2);
+        const drawH = +(imgH * scale).toFixed(2);
+        const drawX = +((pageW - drawW) / 2).toFixed(2);
+        const drawY = +((pageH - drawH) / 2).toFixed(2);
+
+        const enc = new TextEncoder();
+        const chunks = [];
+        let offset = 0;
+        const offsets = [0];
+
+        const pushStr = (s) => {
+          const b = enc.encode(s);
+          chunks.push(b);
+          offset += b.length;
+        };
+        const pushBytes = (b) => {
+          chunks.push(b);
+          offset += b.length;
+        };
+
+        pushStr('%PDF-1.4\n');
+        pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+
+        offsets.push(offset);
+        pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+        offsets.push(offset);
+        pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+        offsets.push(offset);
+        pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+
+        offsets.push(offset);
+        pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
+        pushBytes(jpegBytes);
+        pushStr('\nendstream\nendobj\n');
+
+        const contentStr = `q\n${drawW} 0 0 ${drawH} ${drawX} ${drawY} cm\n/Im0 Do\nQ\n`;
+        offsets.push(offset);
+        pushStr(`5 0 obj\n<< /Length ${contentStr.length} >>\nstream\n${contentStr}endstream\nendobj\n`);
+
+        const xrefStart = offset;
+        let xref = `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+        for (let i = 1; i < offsets.length; i++) {
+          xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+        }
+        pushStr(xref);
+        pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+        return new Blob(chunks, { type: 'application/pdf' });
+      }
+
+      async function downloadDocPdf(type) {
+        const stuName = ((document.getElementById('docStudentName').value || '').trim() || 'Student').replace(/[^a-zA-Z0-9_-]+/g, '_');
+        const off = document.createElement('canvas');
+        await drawDocCanvas(type, off);
+        const jpegUrl = off.toDataURL('image/jpeg', 0.94);
+        const pdfBlob = buildSinglePagePdfBlob(jpegUrl, off.width, off.height, type === 'certificate');
+        const blobUrl = URL.createObjectURL(pdfBlob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = `${type === 'certificate' ? 'Certificate' : 'Marksheet'}_${stuName}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+        showToast(`${type === 'certificate' ? 'Certificate' : 'Marksheet'} downloaded as PDF (A4)!`);
       }
 
       document.getElementById('docClassFilter').addEventListener('change', () => {
@@ -4473,6 +4557,8 @@
         docPreviewType = 'certificate';
         drawDocCanvas('certificate');
       });
+      document.getElementById('btnDownloadMarksheetPdf').addEventListener('click', () => downloadDocPdf('marksheet'));
+      document.getElementById('btnDownloadCertificatePdf').addEventListener('click', () => downloadDocPdf('certificate'));
       document.getElementById('btnDownloadMarksheet').addEventListener('click', () => downloadDocPng('marksheet'));
       document.getElementById('btnDownloadCertificate').addEventListener('click', () => downloadDocPng('certificate'));
       document.getElementById('resMonthInput').addEventListener('change', () => {
