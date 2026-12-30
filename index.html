@@ -948,6 +948,15 @@
           <select id="shareStudentSelect" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
         </div>
         <div>
+          <label for="shareSalamSelect" class="block text-xs font-semibold text-slate-600 mb-1">Greeting / Salam (Arabic — Optional)</label>
+          <select id="shareSalamSelect" dir="rtl" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]">
+            <option value="السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ</option>
+            <option value="السَّلَامُ عَلَيْكُمْ عَلَى مَنِ اتَّبَعَ الْهُدَى">السَّلَامُ عَلَيْكُمْ عَلَى مَنِ اتَّبَعَ الْهُدَى</option>
+            <option value="السَّلَامُ عَلَيْكُمْ">السَّلَامُ عَلَيْكُمْ</option>
+            <option value="">None (No Greeting)</option>
+          </select>
+        </div>
+        <div>
           <label for="shareNoticeText" class="block text-xs font-semibold text-slate-600 mb-1">Notice / Homework Message (Optional)</label>
           <input id="shareNoticeText" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" placeholder="e.g., Next exam on Friday. Revise Tag Questions!" />
         </div>
@@ -5732,6 +5741,8 @@
         const scope = document.getElementById('shareClassScope').value || 'ALL';
         const subScope = document.getElementById('shareSubScope').value || 'ALL';
         const stuId = document.getElementById('shareStudentSelect').value || 'ALL';
+        const salamEl = document.getElementById('shareSalamSelect');
+        const salam = salamEl ? salamEl.value : 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ';
         const notice = (document.getElementById('shareNoticeText').value || '').trim();
         const badge = document.getElementById('shareRecipientPhoneBadge');
         const msgEl = document.getElementById('shareDirectMessage');
@@ -5741,7 +5752,9 @@
         if (stuId === 'ALL') {
           if (badge) badge.classList.add('hidden');
           const label = scope === 'ALL' ? 'All Classes' : (subScope !== 'ALL' ? `${scope} (${subScope})` : scope);
-          const lines = [`Assalamu Alaikum!`, `${academy} — ${label}`];
+          const lines = [];
+          if (salam) lines.push(salam);
+          lines.push(`${academy} — ${label}`);
           if (notice) lines.push('', notice);
           else lines.push('', 'Please contact us for any academic update or query.');
           lines.push('', `— ${academy}`);
@@ -5770,13 +5783,14 @@
         const feeTotal = Number(stu.monthlyFee || state.settings.defaultFee || 0);
         const feeStatus = feeTotal > 0 ? (feePaid >= feeTotal ? `Paid (${cur}${feePaid})` : `Due ${cur}${feeTotal - feePaid}`) : `Paid ${cur}${feePaid}`;
 
-        const lines = [
-          `Assalamu Alaikum!`,
+        const lines = [];
+        if (salam) lines.push(salam);
+        lines.push(
           `${academy} — Student Update`,
           `Student: ${stu.name} (Roll ${stu.roll})`,
           `Class: ${stu.className}${stu.subfolder ? ' (' + stu.subfolder + ')' : ''}`,
-          `Attendance: ${attPct}%`,
-        ];
+          `Attendance: ${attPct}%`
+        );
         if (latestExam) {
           lines.push(`Latest Exam (${latestExam.title}): ${latestExam.marks[stu.id]}/${latestExam.totalMarks}`);
         }
@@ -5804,6 +5818,7 @@
       document.getElementById('shareClassScope').addEventListener('change', () => { updateShareSubScopeOptions(); populateShareStudentSelect(); buildDirectPortalMessage(); cachedShareUrl = ''; refreshCachedShareUrl(); });
       document.getElementById('shareSubScope').addEventListener('change', () => { populateShareStudentSelect(); buildDirectPortalMessage(); cachedShareUrl = ''; refreshCachedShareUrl(); });
       document.getElementById('shareStudentSelect').addEventListener('change', () => { buildDirectPortalMessage(); });
+      document.getElementById('shareSalamSelect').addEventListener('change', () => { buildDirectPortalMessage(); });
       document.getElementById('shareNoticeText').addEventListener('input', () => { buildDirectPortalMessage(); cachedShareUrl = ''; refreshCachedShareUrl(); });
 
       document.getElementById('btnCopyDirectMsg').addEventListener('click', () => {
