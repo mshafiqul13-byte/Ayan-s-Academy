@@ -3995,7 +3995,7 @@
           drawCenteredWrappedText(remark, W / 2, cardY + cardH + 34, W - 400, 29);
 
           // 10. Gold Rosette Seal of Excellence (center bottom)
-          const sealX = W / 2, sealY = H - 170;
+          const sealX = W / 2, sealY = H - 192;
           // Twin emerald ribbons behind seal
           ctx.fillStyle = '#064e3b';
           ctx.beginPath();
@@ -4042,8 +4042,8 @@
           ctx.font = 'bold 11px Arial, sans-serif';
           ctx.fillText('SEAL', sealX, sealY + 23);
 
-          // 11. Date & Signature Lines (with blank signature space above full Name & Designation)
-          const sigY = H - 142;
+          // 11. Date & Signature Lines (with generous ivory margin above bottom border)
+          const sigY = H - 168;
           const certSigCx = W - 340;
           ctx.strokeStyle = '#475569';
           ctx.lineWidth = 2;
@@ -4135,9 +4135,10 @@
           if (stuPosition) ctx.fillText('POSITION', 895, 330);
 
           ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 28px Arial, sans-serif';
-          ctx.fillText(stuName.slice(0, 26), 110, 366);
-          ctx.fillText(clsBatch.slice(0, 26), 110, 440);
+          ctx.font = 'bold 26px Arial, sans-serif';
+          ctx.fillText(stuName.slice(0, 34), 110, 366);
+          ctx.font = 'bold 24px Arial, sans-serif';
+          ctx.fillText(clsBatch.slice(0, 40), 110, 440);
           ctx.fillText(stuRoll, 640, 366);
           ctx.fillText(issueDate, 640, 440);
           if (stuPosition) {
@@ -4151,9 +4152,12 @@
           ctx.font = 'bold 30px Arial, sans-serif';
           ctx.fillText(examName, W / 2, 515);
 
-          // Subjects Table
-          const tx = 80, tw = W - 160, rowH = 58;
-          let ty = 550;
+          // Subjects Table (dynamically scales row height so footer NEVER overlaps even with 12-15 subjects)
+          const tx = 80, tw = W - 160;
+          const displayRows = totals.rows.slice(0, 15);
+          const maxTableBodyH = 482;
+          const rowH = Math.min(54, Math.max(32, Math.floor(maxTableBodyH / Math.max(displayRows.length, 1))));
+          let ty = 540;
           const cols = [
             { label: 'SL', w: 70, align: 'center' },
             { label: 'SUBJECT NAME', w: 470, align: 'left' },
@@ -4176,7 +4180,8 @@
           });
           ty += 54;
 
-          const displayRows = totals.rows.slice(0, 12);
+          const rowFontSz = rowH >= 44 ? 20 : 18;
+          const rowTextY = Math.round(rowH * 0.66);
           displayRows.forEach((r, idx) => {
             ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
             ctx.fillRect(tx, ty, tw, rowH);
@@ -4190,33 +4195,33 @@
               ctx.textAlign = c.align;
               const px = c.align === 'center' ? rx + c.w / 2 : rx + 16;
               ctx.fillStyle = ci === 5 ? (r.pass ? '#047857' : '#be123c') : '#0f172a';
-              ctx.font = (ci === 1 || ci === 3 || ci === 5) ? 'bold 21px Arial, sans-serif' : '500 21px Arial, sans-serif';
-              ctx.fillText(String(vals[ci]).slice(0, 30), px, ty + 36);
+              ctx.font = (ci === 1 || ci === 3 || ci === 5) ? `bold ${rowFontSz}px Arial, sans-serif` : `500 ${rowFontSz}px Arial, sans-serif`;
+              ctx.fillText(String(vals[ci]).slice(0, 32), px, ty + rowTextY);
               rx += c.w;
             });
             ty += rowH;
           });
 
           // Attendance & Combined Weighting Strip
-          const wtY = Math.max(ty + 30, 1065);
+          const wtY = Math.max(ty + 22, 1085);
           const attDaysText = totals.attWorking > 0 ? `${totals.attAttended}/${totals.attWorking} days (${totals.attPct}%)` : `${totals.attPct}%`;
           ctx.fillStyle = '#ecfdf5';
           ctx.strokeStyle = '#059669';
           ctx.lineWidth = 2;
-          ctx.fillRect(tx, wtY, tw, 64);
-          ctx.strokeRect(tx, wtY, tw, 64);
+          ctx.fillRect(tx, wtY, tw, 56);
+          ctx.strokeRect(tx, wtY, tw, 56);
           ctx.textAlign = 'center';
           ctx.fillStyle = '#064e3b';
-          ctx.font = 'bold 21px Arial, sans-serif';
-          ctx.fillText(`Exam (${totals.examW}%): ${totals.totalGot}/${totals.totalFull} = ${totals.examPct}%     |     Attendance (${totals.attW}%): ${attDaysText}`, W / 2, wtY + 40);
+          ctx.font = 'bold 20px Arial, sans-serif';
+          ctx.fillText(`Exam (${totals.examW}%): ${totals.totalGot}/${totals.totalFull} = ${totals.examPct}%     |     Attendance (${totals.attW}%): ${attDaysText}`, W / 2, wtY + 35);
 
           // Summary Box (Final Combined Result)
-          const sumY = wtY + 84;
+          const sumY = wtY + 72;
           ctx.fillStyle = '#f0fdfa';
           ctx.strokeStyle = '#0f4c5c';
           ctx.lineWidth = 3;
-          ctx.fillRect(tx, sumY, tw, 128);
-          ctx.strokeRect(tx, sumY, tw, 128);
+          ctx.fillRect(tx, sumY, tw, 114);
+          ctx.strokeRect(tx, sumY, tw, 114);
 
           const sumItems = [
             { k: 'EXAM %', v: `${totals.examPct}%`, col: '#0f4c5c' },
@@ -4230,21 +4235,21 @@
             const sx = tx + sw * idx + sw / 2;
             ctx.textAlign = 'center';
             ctx.fillStyle = '#475569';
-            ctx.font = 'bold 16px Arial, sans-serif';
-            ctx.fillText(it.k, sx, sumY + 44);
+            ctx.font = 'bold 15px Arial, sans-serif';
+            ctx.fillText(it.k, sx, sumY + 38);
             ctx.fillStyle = it.col;
-            ctx.font = 'bold 31px Arial, sans-serif';
-            ctx.fillText(it.v, sx, sumY + 94);
+            ctx.font = 'bold 29px Arial, sans-serif';
+            ctx.fillText(it.v, sx, sumY + 84);
           });
 
-          // Remark
+          // Remark (cleanly above signature area)
           ctx.textAlign = 'center';
           ctx.fillStyle = '#475569';
-          ctx.font = 'italic 21px Georgia, serif';
-          drawCenteredWrappedText(`"${remark}"`, W / 2, sumY + 178, tw - 40, 30);
+          ctx.font = 'italic 20px Georgia, serif';
+          drawCenteredWrappedText(`"${remark}"`, W / 2, sumY + 148, tw - 40, 27);
 
-          // Signatures (with blank signature space above full Name & Designation)
-          const sigY = H - 138;
+          // Signatures (generous blank space above line, crisp margin above bottom border)
+          const sigY = H - 148;
           const msSigCx = W - 320;
           ctx.strokeStyle = '#64748b';
           ctx.lineWidth = 2;
