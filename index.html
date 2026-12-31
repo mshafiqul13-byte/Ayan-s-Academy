@@ -964,6 +964,20 @@
           <input id="shareNoticeText" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" placeholder="e.g., Next exam on Friday. Revise Tag Questions!" />
         </div>
         <div>
+          <label for="sharePdfInput" class="block text-xs font-semibold text-slate-600 mb-1">Attach PDF File (Optional)</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="sharePdfInput" class="px-3 py-1.5 rounded-lg border border-dashed border-[#0f4c5c]/60 bg-teal-50/60 hover:bg-teal-50 text-[#0f4c5c] text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+              <span>Choose PDF</span>
+              <input id="sharePdfInput" type="file" accept=".pdf,application/pdf" class="hidden" />
+            </label>
+            <div id="sharePdfInfo" class="hidden flex-1 min-w-0 items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+              <span id="sharePdfName" class="truncate font-medium text-slate-700"></span>
+              <button id="btnClearSharePdf" type="button" class="text-rose-600 hover:text-rose-700 font-semibold shrink-0 cursor-pointer">Remove</button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Use <strong>Share PDF + Message</strong> below to send the PDF directly to WhatsApp on phone/tablet. Standard SMS / WhatsApp links carry text only.</p>
+        </div>
+        <div>
           <div class="flex items-center justify-between mb-1">
             <label for="shareDirectMessage" class="text-xs font-semibold text-slate-600">Direct Message (Editable)</label>
             <span id="shareRecipientPhoneBadge" class="text-[11px] font-semibold text-emerald-700 hidden"></span>
@@ -972,6 +986,7 @@
         </div>
         <div class="flex flex-wrap justify-end gap-2 pt-1">
           <button id="btnCopyDirectMsg" type="button" class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Copy Message</button>
+          <button id="btnShareDirectPdf" type="button" class="hidden px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold cursor-pointer">Share PDF + Message</button>
           <button id="btnSendDirectSMS" type="button" class="px-3.5 py-2 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-sm font-semibold cursor-pointer">Send SMS</button>
           <button id="btnSendDirectWA" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">Send WhatsApp</button>
         </div>
@@ -5834,12 +5849,95 @@
         }
       });
 
+      let shareAttachedPdfFile = null;
+      const sharePdfInput = document.getElementById('sharePdfInput');
+      const sharePdfInfo = document.getElementById('sharePdfInfo');
+      const sharePdfName = document.getElementById('sharePdfName');
+      const btnClearSharePdf = document.getElementById('btnClearSharePdf');
+      const btnShareDirectPdf = document.getElementById('btnShareDirectPdf');
+
+      function formatPdfSize(bytes) {
+        if (!bytes && bytes !== 0) return '';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      if (sharePdfInput) {
+        sharePdfInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+          if (!isPdf) {
+            showToast('Please select a PDF (.pdf) file.');
+            sharePdfInput.value = '';
+            return;
+          }
+          shareAttachedPdfFile = file;
+          if (sharePdfName) sharePdfName.textContent = `${file.name} (${formatPdfSize(file.size)})`;
+          if (sharePdfInfo) {
+            sharePdfInfo.classList.remove('hidden');
+            sharePdfInfo.classList.add('flex');
+          }
+          if (btnShareDirectPdf) btnShareDirectPdf.classList.remove('hidden');
+          showToast('PDF attached! Use "Share PDF + Message" to send both.');
+        });
+      }
+
+      if (btnClearSharePdf) {
+        btnClearSharePdf.addEventListener('click', () => {
+          shareAttachedPdfFile = null;
+          if (sharePdfInput) sharePdfInput.value = '';
+          if (sharePdfName) sharePdfName.textContent = '';
+          if (sharePdfInfo) {
+            sharePdfInfo.classList.add('hidden');
+            sharePdfInfo.classList.remove('flex');
+          }
+          if (btnShareDirectPdf) btnShareDirectPdf.classList.add('hidden');
+        });
+      }
+
+      if (btnShareDirectPdf) {
+        btnShareDirectPdf.addEventListener('click', async () => {
+          const text = (document.getElementById('shareDirectMessage').value || '').trim();
+          if (!shareAttachedPdfFile) {
+            showToast('Please choose a PDF file first.');
+            return;
+          }
+          if (navigator.canShare && navigator.canShare({ files: [shareAttachedPdfFile] }) && navigator.share) {
+            try {
+              await navigator.share({
+                files: [shareAttachedPdfFile],
+                text: text || undefined,
+                title: shareAttachedPdfFile.name
+              });
+            } catch (err) {
+              if (err && err.name !== 'AbortError') {
+                showToast('Could not open share sheet. Please attach the PDF manually in WhatsApp.');
+              }
+            }
+          } else {
+            if (text) {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+              } else {
+                fallbackCopy(text);
+              }
+            }
+            showToast('This browser cannot auto-attach PDFs. Message copied — attach the PDF manually in WhatsApp.');
+          }
+        });
+      }
+
       document.getElementById('btnSendDirectWA').addEventListener('click', () => {
         const text = (document.getElementById('shareDirectMessage').value || '').trim();
         if (!text) { showToast('Message is empty.'); return; }
         const stuId = document.getElementById('shareStudentSelect').value || 'ALL';
         const stu = stuId !== 'ALL' ? state.students.find((s) => s.id === stuId) : null;
         const waNum = stu ? formatPhoneForWA(stu.phone) : '';
+        if (shareAttachedPdfFile) {
+          showToast('WhatsApp links carry text only — attach the PDF manually or use "Share PDF + Message".');
+        }
         const url = waNum
           ? `https://wa.me/${waNum}?text=${encodeURIComponent(text)}`
           : `https://wa.me/?text=${encodeURIComponent(text)}`;
