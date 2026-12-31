@@ -56,6 +56,9 @@
     @media print {
       .no-print { display: none !important; }
       .print-only { display: block !important; }
+      .print-only.flex { display: flex !important; }
+      .print-only.print-sig-row { display: flex !important; justify-content: space-between !important; align-items: flex-end !important; gap: 32px !important; break-inside: avoid; page-break-inside: avoid; }
+      .print-only.print-sig-row > div { min-width: 170px; text-align: center; }
       body { background: #ffffff; padding-bottom: 0 !important; }
       main { padding: 0 !important; max-width: 100% !important; }
       .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; border-radius: 8px !important; }
@@ -480,9 +483,9 @@
             <tbody id="resCombinedBody" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
         </div>
-        <div class="print-only px-8 pt-10 pb-6 flex justify-between text-xs font-semibold text-slate-700">
-          <div class="border-t border-slate-400 pt-1.5 px-4">Guardian Signature</div>
-          <div class="border-t border-slate-400 pt-1.5 px-4">Teacher / Principal Signature</div>
+        <div class="print-only print-sig-row px-8 pt-14 pb-6 flex justify-between items-end text-xs font-semibold text-slate-700">
+          <div class="border-t border-slate-400 pt-1.5 px-4 text-center min-w-[170px]">Guardian Signature</div>
+          <div class="border-t border-slate-400 pt-1.5 px-4 text-center min-w-[170px]">Teacher / Principal Signature</div>
         </div>
       </div>
 
@@ -5883,7 +5886,9 @@
         const scope = document.getElementById('shareClassScope').value;
         const subScope = document.getElementById('shareSubScope').value || 'ALL';
         const label = scope === 'ALL' ? 'All Classes' : (subScope !== 'ALL' ? `${scope} • ${subScope}` : scope);
-        const text = `Assalamu Alaikum! Check your ${state.settings.academyName} (${label}) Results, Attendance, Fees & Notices here:\n${shareUrl}`;
+        const salamEl = document.getElementById('shareSalamSelect');
+        const salam = salamEl ? salamEl.value : '';
+        const text = `${salam ? salam + '\n' : ''}Check your ${state.settings.academyName} (${label}) Results, Attendance, Fees & Notices here:\n${shareUrl}`;
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
       });
 
