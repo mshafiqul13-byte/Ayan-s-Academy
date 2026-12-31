@@ -248,6 +248,7 @@
                 <label for="attStatusFilter" class="block text-xs font-semibold text-slate-600 mb-1">Show</label>
                 <select id="attStatusFilter" class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]">
                   <option value="ALL">All Students</option>
+                  <option value="Present">Present Only</option>
                   <option value="Absent">Absent Only</option>
                 </select>
               </div>
@@ -265,6 +266,7 @@
             <button type="button" id="btnMarkAllHwNo" class="px-3 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs sm:text-sm font-semibold cursor-pointer">HW: All No</button>
             <button type="button" id="btnSaveAttendance" class="px-4 py-2 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-xs sm:text-sm font-semibold cursor-pointer">Save Attendance</button>
             <button type="button" id="btnExportAttCsv" class="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold cursor-pointer">Export CSV</button>
+            <button type="button" id="btnExportAttPdf" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold cursor-pointer">Export PDF</button>
           </div>
           <div id="attMonthlyActions" class="hidden flex flex-wrap gap-2">
             <button type="button" id="btnExportMonthlyAttCsv" class="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold cursor-pointer">Export CSV</button>
@@ -439,8 +441,9 @@
           <button type="button" id="btnExportMonthlyResCsv" class="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold cursor-pointer">Export CSV</button>
           <button type="button" id="btnPrintMonthlyRes" class="px-4 py-2 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-sm font-semibold cursor-pointer">Print Monthly Sheet</button>
         </div>
-        <div id="resCombinedActions" class="hidden flex gap-2">
+        <div id="resCombinedActions" class="hidden flex flex-wrap gap-2">
           <button type="button" id="btnExportCombinedCsv" class="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold cursor-pointer">Export CSV</button>
+          <button type="button" id="btnDownloadCombinedPdf" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">Download PDF</button>
           <button type="button" id="btnPrintCombined" class="px-4 py-2 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-sm font-semibold cursor-pointer">Print Combined Report</button>
         </div>
       </div>
@@ -2176,7 +2179,9 @@
         const statusFilter = statusFilterEl ? statusFilterEl.value : 'ALL';
         const visibleStudents = statusFilter === 'Absent'
           ? batchStudents.filter((s) => draftAttendance[s.id] === 'Absent')
-          : batchStudents;
+          : (statusFilter === 'Present'
+            ? batchStudents.filter((s) => draftAttendance[s.id] === 'Present')
+            : batchStudents);
 
         if (visibleStudents.length === 0) {
           tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-500">No <strong>Absent</strong> students found for this date. Switch <strong>Show</strong> to <strong>All Students</strong> to view everyone.</td></tr>`;
@@ -3015,21 +3020,174 @@
         showToast(`Saved ${batchStudents.length} students for ${dateStr}!`);
       });
 
-      document.getElementById('btnExportAttCsv').addEventListener('click', () => {
+      function getFilteredAttExportData() {
         const cls = document.getElementById('attClassSelect').value;
+        const subLabel = (typeof getSelectedAttSubfolders === 'function')
+          ? (getSelectedAttSubfolders().length === 1 ? getSelectedAttSubfolders()[0] : 'All Sub-folders')
+          : 'All Sub-folders';
+        const grpEl = document.getElementById('attGroupSelect');
+        const grpLabel = grpEl && grpEl.value && grpEl.value !== 'ALL' ? grpEl.value : 'All Groups';
         const dateStr = document.getElementById('attDateInput').value || TODAY_STR;
         const statusFilter = (document.getElementById('attStatusFilter') && document.getElementById('attStatusFilter').value) || 'ALL';
-        let batchStudents = getAttBatchStudents();
+        const allBatch = getAttBatchStudents();
+        let filtered = allBatch;
         if (statusFilter === 'Absent') {
-          batchStudents = batchStudents.filter((s) => draftAttendance[s.id] === 'Absent');
+          filtered = allBatch.filter((s) => draftAttendance[s.id] === 'Absent');
+        } else if (statusFilter === 'Present') {
+          filtered = allBatch.filter((s) => draftAttendance[s.id] === 'Present');
         }
-        const rows = [['Class', 'Sub-folder', 'Date', 'Roll', 'Student Name', 'Phone', 'Homework', 'Contact Status', 'Contact Note', 'Status', 'Overall %']];
-        batchStudents.forEach((s) => {
-          const ct = draftContact[s.id] || { status: '', note: '' };
-          rows.push([cls, s.subfolder || 'Main', dateStr, s.roll, s.name, s.phone, draftHomework[s.id] || 'Yes', ct.status || '-', ct.note || '', draftAttendance[s.id] || 'Present', getStudentAttendancePct(s.id) + '%']);
+        return { cls, subLabel, grpLabel, dateStr, statusFilter, allBatch, filtered };
+      }
+
+      document.getElementById('btnExportAttCsv').addEventListener('click', () => {
+        const { cls, dateStr, statusFilter, filtered } = getFilteredAttExportData();
+        const rows = [['Roll', 'Name', 'Group', 'Status']];
+        filtered.forEach((s) => {
+          const grpVal = s.group || s.subfolder || 'Main';
+          const statusVal = draftAttendance[s.id] || 'Present';
+          rows.push([s.roll, s.name, grpVal, statusVal]);
         });
-        const suffix = statusFilter === 'Absent' ? '_Absent_Only' : '';
-        downloadCsv(`Attendance_${cls.replace(/\s+/g, '_')}_${dateStr}${suffix}.csv`, rows);
+        const suffix = statusFilter === 'ALL' ? 'all' : statusFilter.toLowerCase();
+        downloadCsv(`ayans_attendance_${cls.replace(/\s+/g, '_')}_${dateStr}_${suffix}.csv`, rows);
+        showToast(`Attendance CSV downloaded (${filtered.length} students)!`);
+      });
+
+      function triggerPdfBlobDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          a.remove();
+          URL.revokeObjectURL(url);
+        }, 1200);
+      }
+
+      document.getElementById('btnExportAttPdf').addEventListener('click', () => {
+        const { cls, subLabel, grpLabel, dateStr, statusFilter, filtered } = getFilteredAttExportData();
+        if (!filtered.length) {
+          showToast('No students match the current filter to export.');
+          return;
+        }
+        const W = 1240;
+        const rowH = 44;
+        const headerH = 220;
+        const tableHeaderH = 48;
+        const footerH = 120;
+        const H = Math.max(1754, headerH + tableHeaderH + filtered.length * rowH + footerH);
+
+        const c = document.createElement('canvas');
+        c.width = W;
+        c.height = H;
+        const ctx = c.getContext('2d');
+
+        // White background
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        // Outer border
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(24, 24, W - 48, H - 48);
+
+        // Header band
+        ctx.fillStyle = '#0f4c5c';
+        ctx.fillRect(24, 24, W - 48, 130);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 42px Georgia, serif';
+        ctx.fillText((state.settings.academyName || "Ayan's Academy").toUpperCase(), W / 2, 82);
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 20px Arial, sans-serif';
+        ctx.fillText('ATTENDANCE REPORT', W / 2, 122);
+
+        // Meta row
+        const filterLabel = statusFilter === 'ALL' ? 'All Students' : (statusFilter === 'Present' ? 'Present Only' : 'Absent Only');
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(54, 172, W - 108, 42);
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 18px Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Class: ${cls}  •  ${subLabel}  •  ${grpLabel}`, 72, 199);
+        ctx.textAlign = 'right';
+        ctx.fillText(`Date: ${dateStr}  •  Show: ${filterLabel} (${filtered.length})`, W - 72, 199);
+
+        // Table Header (ONLY 4 columns: Roll, Name, Group, Status)
+        const tableX = 54;
+        const tableW = W - 108;
+        const colRoll = 120;
+        const colName = 510;
+        const colGroup = 300;
+        const colStatus = tableW - colRoll - colName - colGroup;
+
+        let y = 236;
+        ctx.fillStyle = '#0b3a47';
+        ctx.fillRect(tableX, y, tableW, tableHeaderH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 18px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ROLL', tableX + colRoll / 2, y + 31);
+        ctx.textAlign = 'left';
+        ctx.fillText('NAME', tableX + colRoll + 20, y + 31);
+        ctx.textAlign = 'center';
+        ctx.fillText('GROUP', tableX + colRoll + colName + colGroup / 2, y + 31);
+        ctx.fillText('STATUS', tableX + colRoll + colName + colGroup + colStatus / 2, y + 31);
+        y += tableHeaderH;
+
+        filtered.forEach((s, idx) => {
+          ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+          ctx.fillRect(tableX, y, tableW, rowH);
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(tableX, y, tableW, rowH);
+
+          const grpVal = s.group || s.subfolder || 'Main';
+          const statusVal = draftAttendance[s.id] || 'Present';
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 18px Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(s.roll || ''), tableX + colRoll / 2, y + 29);
+
+          ctx.textAlign = 'left';
+          ctx.font = 'bold 18px Arial, sans-serif';
+          let nm = String(s.name || '');
+          if (nm.length > 36) nm = nm.slice(0, 35) + '…';
+          ctx.fillText(nm, tableX + colRoll + 20, y + 29);
+
+          ctx.textAlign = 'center';
+          ctx.font = '17px Arial, sans-serif';
+          ctx.fillStyle = '#334155';
+          let gp = String(grpVal);
+          if (gp.length > 22) gp = gp.slice(0, 21) + '…';
+          ctx.fillText(gp, tableX + colRoll + colName + colGroup / 2, y + 29);
+
+          const statusColor = statusVal === 'Present' ? '#047857'
+            : (statusVal === 'Absent' ? '#be123c'
+              : (statusVal === 'Leave' ? '#b45309' : '#475569'));
+          ctx.fillStyle = statusColor;
+          ctx.font = 'bold 18px Arial, sans-serif';
+          ctx.fillText(statusVal, tableX + colRoll + colName + colGroup + colStatus / 2, y + 29);
+          y += rowH;
+        });
+
+        // Footer
+        ctx.fillStyle = '#64748b';
+        ctx.font = '15px Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Generated by ${state.settings.academyName || "Ayan's Academy"}  •  ${dateStr}`, 54, H - 52);
+        ctx.textAlign = 'right';
+        ctx.fillText('Teacher Signature: ______________________', W - 54, H - 52);
+
+        const jpegUrl = c.toDataURL('image/jpeg', 0.92);
+        const blob = buildSinglePagePdfBlob(jpegUrl, W, H, false);
+        const suffix = statusFilter === 'ALL' ? 'all' : statusFilter.toLowerCase();
+        triggerPdfBlobDownload(blob, `ayans_attendance_${cls.replace(/\s+/g, '_')}_${dateStr}_${suffix}.pdf`);
+        showToast(`Attendance PDF downloaded (${filtered.length} students)!`);
       });
 
       // Students events
@@ -4715,6 +4873,204 @@
       });
       document.getElementById('btnPrintMonthlyRes').addEventListener('click', () => window.print());
       document.getElementById('btnPrintCombined').addEventListener('click', () => window.print());
+      document.getElementById('btnDownloadCombinedPdf').addEventListener('click', () => {
+        const cls = document.getElementById('resClassSelect').value || state.settings.classes[0];
+        const sub = document.getElementById('resSubSelect').value || 'ALL';
+        const grp = document.getElementById('resGroupSelect').value || 'ALL';
+        const month = document.getElementById('resMonthInput').value || CURRENT_MONTH;
+        const attWeight = Math.max(0, Number(document.getElementById('resAttWeightInput').value) || 0);
+        const { monthExams, totalMax, weight, combinedMax, rows } = getCombinedReportData(cls, sub, grp, month, attWeight);
+        if (!rows.length) {
+          showToast('No student rows to export.');
+          return;
+        }
+
+        const W = 1240;
+        const rowH = 42;
+        const headerH = 240;
+        const tableHeaderH = 52;
+        const sigAreaH = 190;
+        const H = Math.max(1754, headerH + tableHeaderH + rows.length * rowH + sigAreaH);
+
+        const c = document.createElement('canvas');
+        c.width = W;
+        c.height = H;
+        const ctx = c.getContext('2d');
+
+        // Background
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        // Outer border
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(24, 24, W - 48, H - 48);
+
+        // Banner
+        ctx.fillStyle = '#0f4c5c';
+        ctx.fillRect(24, 24, W - 48, 134);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 42px Georgia, serif';
+        ctx.fillText((state.settings.academyName || "Ayan's Academy").toUpperCase(), W / 2, 82);
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 19px Arial, sans-serif';
+        ctx.fillText(`COMBINED MONTHLY REPORT (EXAM + ATTENDANCE) • ${month}`, W / 2, 122);
+
+        // Metadata box
+        const workingDays = rows[0] ? rows[0].att.workingDays : 0;
+        const subLabel = sub === 'ALL' ? 'All Sub-folders' : sub;
+        const grpLabel = grp === 'ALL' ? 'All Groups' : grp;
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(46, 174, W - 92, 48);
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 17px Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${cls} (${subLabel}) • ${grpLabel}`, 64, 204);
+        ctx.textAlign = 'right';
+        ctx.fillText(`Month: ${month}  •  Exams: ${monthExams.length} (/${totalMax})  •  Working Days: ${workingDays}`, W - 64, 204);
+
+        // Table columns
+        const tableX = 46;
+        const tableW = W - 92; // 1148
+        const cols = weight > 0
+          ? [
+              { label: 'ROLL', w: 66, align: 'center' },
+              { label: 'STUDENT NAME', w: 250, align: 'left' },
+              { label: 'EXAMS', w: 78, align: 'center' },
+              { label: 'TOTAL', w: 86, align: 'center' },
+              { label: 'EXAM %', w: 80, align: 'center' },
+              { label: 'DAYS', w: 86, align: 'center' },
+              { label: 'ATT %', w: 76, align: 'center' },
+              { label: 'HW', w: 78, align: 'center' },
+              { label: `ATT /${weight}`, w: 82, align: 'center' },
+              { label: `COMB /${combinedMax}`, w: 100, align: 'center' },
+              { label: 'GRADE', w: 82, align: 'center' },
+              { label: 'MERIT', w: 84, align: 'center' }
+            ]
+          : [
+              { label: 'ROLL', w: 74, align: 'center' },
+              { label: 'STUDENT NAME', w: 300, align: 'left' },
+              { label: 'EXAMS', w: 94, align: 'center' },
+              { label: `TOTAL (/${totalMax})`, w: 132, align: 'center' },
+              { label: 'EXAM %', w: 98, align: 'center' },
+              { label: 'PRESENT/DAYS', w: 140, align: 'center' },
+              { label: 'ATT %', w: 86, align: 'center' },
+              { label: 'HW', w: 86, align: 'center' },
+              { label: 'GRADE', w: 70, align: 'center' },
+              { label: 'MERIT', w: 68, align: 'center' }
+            ];
+
+        let y = 240;
+        ctx.fillStyle = '#0b3a47';
+        ctx.fillRect(tableX, y, tableW, tableHeaderH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 14px Arial, sans-serif';
+        let cx = tableX;
+        cols.forEach((col) => {
+          if (col.align === 'left') {
+            ctx.textAlign = 'left';
+            ctx.fillText(col.label, cx + 10, y + 31);
+          } else {
+            ctx.textAlign = 'center';
+            ctx.fillText(col.label, cx + col.w / 2, y + 31);
+          }
+          cx += col.w;
+        });
+        y += tableHeaderH;
+
+        rows.forEach((r, idx) => {
+          ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+          ctx.fillRect(tableX, y, tableW, rowH);
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(tableX, y, tableW, rowH);
+
+          const nm = String(r.student.name || '');
+          const shortNm = nm.length > 26 ? nm.slice(0, 25) + '…' : nm;
+          const gradeVal = r.grade ? (typeof r.grade === 'object' ? r.grade.grade : String(r.grade)) : '-';
+          const meritVal = r.rank || '-';
+
+          const vals = weight > 0
+            ? [
+                String(r.student.roll || ''),
+                shortNm,
+                `${r.examsTaken}/${monthExams.length}`,
+                r.examsTaken > 0 ? String(r.examTotal) : '-',
+                r.examsTaken > 0 ? r.examPct + '%' : '-',
+                `${r.att.attended}/${r.att.workingDays}`,
+                r.att.workingDays > 0 ? r.att.pct + '%' : '-',
+                `${r.att.hwYes || 0}/${r.att.hwTotal || 0}`,
+                r.att.workingDays > 0 ? String(r.attMarks) : '-',
+                (r.examsTaken > 0 || r.att.workingDays > 0) ? String(r.combinedTotal) : '-',
+                gradeVal,
+                meritVal
+              ]
+            : [
+                String(r.student.roll || ''),
+                shortNm,
+                `${r.examsTaken}/${monthExams.length}`,
+                r.examsTaken > 0 ? String(r.examTotal) : '-',
+                r.examsTaken > 0 ? r.examPct + '%' : '-',
+                `${r.att.attended}/${r.att.workingDays}`,
+                r.att.workingDays > 0 ? r.att.pct + '%' : '-',
+                `${r.att.hwYes || 0}/${r.att.hwTotal || 0}`,
+                gradeVal,
+                meritVal
+              ];
+
+          cx = tableX;
+          cols.forEach((col, i) => {
+            ctx.fillStyle = (col.label === 'ATT %' && r.att.workingDays > 0)
+              ? (r.att.pct >= 80 ? '#047857' : (r.att.pct >= 60 ? '#b45309' : '#be123c'))
+              : (col.label === 'GRADE' ? '#0f4c5c' : '#0f172a');
+            ctx.font = (i === 0 || i === 1 || col.label === 'TOTAL' || col.label.startsWith('TOTAL') || col.label === 'GRADE' || col.label === 'MERIT')
+              ? 'bold 15px Arial, sans-serif'
+              : '15px Arial, sans-serif';
+            if (col.align === 'left') {
+              ctx.textAlign = 'left';
+              ctx.fillText(vals[i], cx + 10, y + 27);
+            } else {
+              ctx.textAlign = 'center';
+              ctx.fillText(vals[i], cx + col.w / 2, y + 27);
+            }
+            cx += col.w;
+          });
+          y += rowH;
+        });
+
+        // Side-by-side signatures at bottom
+        const sigY = Math.max(y + 110, H - 105);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(86, sigY);
+        ctx.lineTo(386, sigY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(W - 386, sigY);
+        ctx.lineTo(W - 86, sigY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 18px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Guardian Signature', 236, sigY + 28);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 18px Georgia, serif';
+        ctx.fillText('Md. Shafiqul Islam', W - 236, sigY + 26);
+        ctx.fillStyle = '#475569';
+        ctx.font = 'bold 14px Arial, sans-serif';
+        ctx.fillText('FOUNDER & TEACHER', W - 236, sigY + 46);
+
+        const jpegUrl = c.toDataURL('image/jpeg', 0.92);
+        const blob = buildSinglePagePdfBlob(jpegUrl, W, H, false);
+        const fname = `ayans_combined_report_${cls.replace(/\s+/g, '_')}_${month}.pdf`;
+        triggerPdfBlobDownload(blob, fname);
+        showToast('Combined Report PDF downloaded!');
+      });
       document.getElementById('btnExportCombinedCsv').addEventListener('click', () => {
         const cls = document.getElementById('resClassSelect').value || state.settings.classes[0];
         const sub = document.getElementById('resSubSelect').value || 'ALL';
