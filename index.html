@@ -3024,12 +3024,30 @@
         showToast(`Saved ${batchStudents.length} students for ${dateStr}!`);
       });
 
-      function formatAttGroupWithRoll(s, isMultiSub) {
-        const subPart = s.subfolder || 'Main';
-        const grpPart = s.group || '';
-        const label = isMultiSub
-          ? (grpPart ? `${subPart} • ${grpPart}` : subPart)
-          : (grpPart || subPart);
+      function formatAttGroupWithRoll(s, isMultiSub, selectedGroupLabel) {
+        const subPart = String(s.subfolder || 'Main').trim();
+        const grpPart = String(s.group || '').trim();
+        const norm = (str) => str.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const subNorm = norm(subPart);
+        const grpNorm = norm(grpPart);
+        const isFilteredGroup = selectedGroupLabel && selectedGroupLabel !== 'All Groups';
+        // Avoid repeating group name if already in header filter or already inside sub-folder name
+        const subCoversGroup = grpNorm && (
+          subNorm.includes(grpNorm) ||
+          (grpNorm.includes('business') && subNorm.includes('bstud')) ||
+          (grpNorm.includes('humanities') && subNorm.includes('hum')) ||
+          (grpNorm.includes('science') && subNorm.includes('sci'))
+        );
+        let label = '';
+        if (isMultiSub) {
+          if (!grpPart || isFilteredGroup || subCoversGroup) {
+            label = subPart;
+          } else {
+            label = `${subPart} • ${grpPart}`;
+          }
+        } else {
+          label = grpPart || subPart;
+        }
         const rollVal = s.roll !== undefined && s.roll !== null && String(s.roll).trim() !== '' ? String(s.roll).trim() : '-';
         return `${label} (Roll ${rollVal})`;
       }
@@ -3062,10 +3080,10 @@
       }
 
       document.getElementById('btnExportAttCsv').addEventListener('click', () => {
-        const { cls, isMultiSub, dateStr, statusFilter, filtered } = getFilteredAttExportData();
+        const { cls, isMultiSub, grpLabel, dateStr, statusFilter, filtered } = getFilteredAttExportData();
         const rows = [['Name', 'Group & Roll', 'Mobile No.', 'Status']];
         filtered.forEach((s) => {
-          const grpRoll = formatAttGroupWithRoll(s, isMultiSub);
+          const grpRoll = formatAttGroupWithRoll(s, isMultiSub, grpLabel);
           const mobileVal = s.phone || '-';
           const statusVal = draftAttendance[s.id] || 'Present';
           rows.push([s.name, grpRoll, mobileVal, statusVal]);
@@ -3154,10 +3172,10 @@
         // Table Header (4 columns: NAME, GROUP & ROLL, MOBILE NO., STATUS)
         const tableX = 54;
         const tableW = W - 108; // 1132
-        const colName = 360;
-        const colGrpRoll = 372;
-        const colMobile = 230;
-        const colStatus = tableW - colName - colGrpRoll - colMobile; // 170
+        const colName = 330;
+        const colGrpRoll = 412;
+        const colMobile = 225;
+        const colStatus = tableW - colName - colGrpRoll - colMobile; // 165
 
         let y = tableStartY;
         ctx.fillStyle = '#0b3a47';
@@ -3179,7 +3197,7 @@
           ctx.lineWidth = 1;
           ctx.strokeRect(tableX, y, tableW, rowH);
 
-          const grpRoll = formatAttGroupWithRoll(s, isMultiSub);
+          const grpRoll = formatAttGroupWithRoll(s, isMultiSub, grpLabel);
           const mobileVal = s.phone ? String(s.phone) : '-';
           const statusVal = draftAttendance[s.id] || 'Present';
 
@@ -3194,7 +3212,18 @@
           ctx.font = '16px Arial, sans-serif';
           ctx.fillStyle = '#334155';
           let gr = grpRoll;
-          if (gr.length > 34) gr = gr.slice(0, 33) + '…';
+          const maxGrW = colGrpRoll - 20;
+          if (ctx.measureText(gr).width > maxGrW) {
+            const rollIdx = gr.lastIndexOf(' (Roll ');
+            if (rollIdx > 0) {
+              let prefix = gr.slice(0, rollIdx);
+              const rollSuffix = gr.slice(rollIdx);
+              while (prefix.length > 4 && ctx.measureText(prefix + '…' + rollSuffix).width > maxGrW) {
+                prefix = prefix.slice(0, -1);
+              }
+              gr = prefix.trimEnd() + '…' + rollSuffix;
+            }
+          }
           ctx.fillText(gr, tableX + colName + colGrpRoll / 2, y + 28);
 
           ctx.fillStyle = '#1e293b';
