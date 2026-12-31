@@ -396,6 +396,7 @@
           <button type="button" id="btnResModeMonthly" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Monthly Consolidated Result</button>
           <button type="button" id="btnResModeCombined" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Exam + Attendance Report</button>
           <button type="button" id="btnResModeDoc" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Marksheet &amp; Certificate</button>
+          <button type="button" id="btnResModeArchive" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Result Archive</button>
         </div>
       </div>
 
@@ -670,6 +671,79 @@
           </div>
           <div class="flex justify-center bg-slate-100/80 rounded-xl p-3 sm:p-5 overflow-auto">
             <canvas id="docPreviewCanvas" class="max-w-full h-auto rounded-lg shadow-md border border-slate-200 bg-white"></canvas>
+          </div>
+        </div>
+      </div>
+      <!-- RESULT ARCHIVE -->
+      <div id="resArchiveCard" class="hidden space-y-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-[#0f4c5c]">Result Archive</h3>
+              <p class="text-xs text-slate-500">Save and organize Half Yearly, Annual, Monthly &amp; Final exam result files permanently.</p>
+            </div>
+            <button type="button" id="btnOpenAddArchive" class="px-4 py-2 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-sm font-semibold shadow-sm cursor-pointer">+ Save Result</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+            <div>
+              <label for="arcFilterClass" class="block text-xs font-semibold text-slate-600 mb-1">Class</label>
+              <select id="arcFilterClass" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]"></select>
+            </div>
+            <div>
+              <label for="arcFilterYear" class="block text-xs font-semibold text-slate-600 mb-1">Year</label>
+              <select id="arcFilterYear" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]"></select>
+            </div>
+            <div>
+              <label for="arcFilterMonth" class="block text-xs font-semibold text-slate-600 mb-1">Month</label>
+              <select id="arcFilterMonth" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]">
+                <option value="ALL">All Months</option>
+                <option value="January">January</option>
+                <option value="February">February</option>
+                <option value="March">March</option>
+                <option value="April">April</option>
+                <option value="May">May</option>
+                <option value="June">June</option>
+                <option value="July">July</option>
+                <option value="August">August</option>
+                <option value="September">September</option>
+                <option value="October">October</option>
+                <option value="November">November</option>
+                <option value="December">December</option>
+                <option value="Full Year">Full Year</option>
+              </select>
+            </div>
+            <div>
+              <label for="arcFilterExam" class="block text-xs font-semibold text-slate-600 mb-1">Exam Type</label>
+              <select id="arcFilterExam" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]">
+                <option value="ALL">All Exams</option>
+                <option value="Half Yearly">Half Yearly</option>
+                <option value="Annual">Annual</option>
+                <option value="Monthly">Monthly</option>
+                <option value="Model Test">Model Test</option>
+                <option value="Final">Final</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div id="arcSummaryBar" class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 text-xs font-semibold text-slate-600">
+            <span>Saved Results: 0</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="px-4 py-3">Title &amp; Note</th>
+                  <th class="px-4 py-3">Class / Batch</th>
+                  <th class="px-4 py-3">Year / Month</th>
+                  <th class="px-4 py-3">Exam Type</th>
+                  <th class="px-4 py-3">File</th>
+                  <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="arcListBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -948,9 +1022,19 @@
             <label for="shareClassScope" class="block text-xs font-semibold text-slate-600 mb-1">Class</label>
             <select id="shareClassScope" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
           </div>
-          <div>
-            <label for="shareSubScope" class="block text-xs font-semibold text-slate-600 mb-1">Sub-folder / Batch</label>
-            <select id="shareSubScope" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
+          <div class="relative" id="shareSubMultiWrap">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Sub-folder / Batch (Multi-select)</label>
+            <button type="button" id="shareSubMultiBtn" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white text-left flex items-center justify-between gap-2 cursor-pointer hover:border-[#0f4c5c] focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]">
+              <span id="shareSubMultiLabel" class="truncate text-slate-700 font-medium">All Sub-folders</span>
+              <span class="text-slate-400 text-xs shrink-0">&#9662;</span>
+            </button>
+            <div id="shareSubMultiMenu" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg p-2 z-50 max-h-52 overflow-y-auto space-y-1">
+              <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-xs font-semibold text-[#0f4c5c] border-b border-slate-100 pb-2 mb-1">
+                <input type="checkbox" id="shareSubAllChk" checked class="rounded border-slate-300 accent-[#0f4c5c]" />
+                <span>All Sub-folders</span>
+              </label>
+              <div id="shareSubMultiList" class="space-y-0.5"></div>
+            </div>
           </div>
         </div>
         <div>
@@ -3579,6 +3663,7 @@
         const isMonthly = mode === 'monthly';
         const isCombined = mode === 'combined';
         const isDoc = mode === 'doc';
+        const isArchive = mode === 'archive';
 
         const activeBtn = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-[#0f4c5c] text-white cursor-pointer';
         const idleBtn = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer';
@@ -3587,9 +3672,11 @@
         document.getElementById('btnResModeCombined').className = isCombined ? activeBtn : idleBtn;
         const docBtn = document.getElementById('btnResModeDoc');
         if (docBtn) docBtn.className = isDoc ? activeBtn : idleBtn;
+        const arcBtn = document.getElementById('btnResModeArchive');
+        if (arcBtn) arcBtn.className = isArchive ? activeBtn : idleBtn;
 
         const filterBar = document.getElementById('resFilterBar');
-        if (filterBar) filterBar.classList.toggle('hidden', isDoc);
+        if (filterBar) filterBar.classList.toggle('hidden', isDoc || isArchive);
 
         document.getElementById('resSingleControls').classList.toggle('hidden', !isSingle);
         document.getElementById('resSingleActions').classList.toggle('hidden', !isSingle);
@@ -3609,10 +3696,13 @@
 
         const docCard = document.getElementById('resDocCard');
         if (docCard) docCard.classList.toggle('hidden', !isDoc);
+        const arcCard = document.getElementById('resArchiveCard');
+        if (arcCard) arcCard.classList.toggle('hidden', !isArchive);
 
         if (isMonthly) renderMonthlyConsolidated();
         else if (isCombined) renderCombinedReport();
         else if (isDoc) initDocGeneratorView();
+        else if (isArchive) initResultArchiveView();
         else renderResults();
       }
 
@@ -3831,6 +3921,253 @@
       document.getElementById('btnResModeMonthly').addEventListener('click', () => setResultsMode('monthly'));
       document.getElementById('btnResModeCombined').addEventListener('click', () => setResultsMode('combined'));
       document.getElementById('btnResModeDoc').addEventListener('click', () => setResultsMode('doc'));
+      const btnResModeArchive = document.getElementById('btnResModeArchive');
+      if (btnResModeArchive) {
+        btnResModeArchive.addEventListener('click', () => setResultsMode('archive'));
+      }
+
+      const ARCHIVE_MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+      function ensureResultArchiveState() {
+        if (!Array.isArray(state.resultArchive)) state.resultArchive = [];
+      }
+
+      function populateArchiveFilterOptions() {
+        ensureResultArchiveState();
+        const clsSel = document.getElementById('arcFilterClass');
+        const yrSel = document.getElementById('arcFilterYear');
+        if (clsSel) {
+          const prev = clsSel.value || 'ALL';
+          clsSel.innerHTML = '<option value="ALL">All Classes</option>' +
+            state.settings.classes.map((c) => `<option value="${c}">${c}</option>`).join('');
+          clsSel.value = Array.from(clsSel.options).some((o) => o.value === prev) ? prev : 'ALL';
+        }
+        if (yrSel) {
+          const prevYr = yrSel.value || 'ALL';
+          const curYr = new Date().getFullYear();
+          const yrSet = new Set();
+          for (let y = 2000; y <= Math.max(curYr + 15, 2040); y++) yrSet.add(String(y));
+          state.resultArchive.forEach((item) => { if (item.year) yrSet.add(String(item.year)); });
+          const yrs = Array.from(yrSet).sort((a, b) => Number(b) - Number(a));
+          yrSel.innerHTML = '<option value="ALL">All Years</option>' +
+            yrs.map((y) => `<option value="${y}">${y}</option>`).join('');
+          yrSel.value = Array.from(yrSel.options).some((o) => o.value === prevYr) ? prevYr : 'ALL';
+        }
+      }
+
+      function initResultArchiveView() {
+        populateArchiveFilterOptions();
+        renderResultArchive();
+      }
+
+      function getArchiveExamBadgeClass(examType) {
+        if (examType === 'Annual') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        if (examType === 'Half Yearly') return 'bg-indigo-100 text-indigo-800 border-indigo-200';
+        if (examType === 'Final') return 'bg-rose-100 text-rose-800 border-rose-200';
+        if (examType === 'Model Test') return 'bg-amber-100 text-amber-800 border-amber-200';
+        return 'bg-teal-100 text-teal-800 border-teal-200';
+      }
+
+      function renderResultArchive() {
+        ensureResultArchiveState();
+        const clsFilter = (document.getElementById('arcFilterClass') && document.getElementById('arcFilterClass').value) || 'ALL';
+        const yrFilter = (document.getElementById('arcFilterYear') && document.getElementById('arcFilterYear').value) || 'ALL';
+        const moFilter = (document.getElementById('arcFilterMonth') && document.getElementById('arcFilterMonth').value) || 'ALL';
+        const exFilter = (document.getElementById('arcFilterExam') && document.getElementById('arcFilterExam').value) || 'ALL';
+
+        const list = state.resultArchive
+          .filter((item) => {
+            if (clsFilter !== 'ALL' && item.className !== clsFilter) return false;
+            if (yrFilter !== 'ALL' && String(item.year) !== String(yrFilter)) return false;
+            if (moFilter !== 'ALL' && item.month !== moFilter) return false;
+            if (exFilter !== 'ALL' && item.examType !== exFilter) return false;
+            return true;
+          })
+          .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+
+        const summary = document.getElementById('arcSummaryBar');
+        if (summary) {
+          summary.innerHTML = `<span>Saved Results: <strong class="text-[#0f4c5c]">${list.length}</strong>${list.length !== state.resultArchive.length ? ` (of ${state.resultArchive.length} total)` : ''}</span><span>Filter: ${clsFilter === 'ALL' ? 'All Classes' : clsFilter} • ${yrFilter === 'ALL' ? 'All Years' : yrFilter} • ${exFilter === 'ALL' ? 'All Exams' : exFilter}</span>`;
+        }
+
+        const tbody = document.getElementById('arcListBody');
+        if (!tbody) return;
+        if (!list.length) {
+          tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-10 text-center text-sm text-slate-400">No archived results found. Click <strong>+ Save Result</strong> above to store your Half Yearly, Annual, or Monthly result files.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = list.map((item) => {
+          const safeTitle = String(item.title || 'Result File').replace(/</g, '&lt;');
+          const safeNote = item.note ? String(item.note).replace(/</g, '&lt;') : '';
+          const safeFile = String(item.fileName || 'result').replace(/</g, '&lt;');
+          const sizeTxt = formatFileSize(item.fileSize || 0);
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="px-4 py-3">
+                <div class="font-bold text-slate-800">${safeTitle}</div>
+                ${safeNote ? `<div class="text-xs text-slate-500 mt-0.5">${safeNote}</div>` : ''}
+              </td>
+              <td class="px-4 py-3 text-slate-700 font-medium">
+                <div>${item.className || '-'}</div>
+                ${item.subfolder ? `<div class="text-xs text-slate-500">${String(item.subfolder).replace(/</g, '&lt;')}</div>` : ''}
+              </td>
+              <td class="px-4 py-3 text-slate-700 whitespace-nowrap">${item.month || '-'}, ${item.year || '-'}</td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${getArchiveExamBadgeClass(item.examType)}">${item.examType || 'Monthly'}</span>
+              </td>
+              <td class="px-4 py-3 text-xs text-slate-600">
+                <div class="font-medium truncate max-w-[180px]" title="${safeFile}">${safeFile}</div>
+                ${sizeTxt ? `<div class="text-slate-400">${sizeTxt}</div>` : ''}
+              </td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" data-arc-open="${item.id}" class="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-[#0f4c5c] border border-teal-200 text-xs font-semibold cursor-pointer">Open</button>
+                  <button type="button" data-arc-dl="${item.id}" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold cursor-pointer">Download</button>
+                  <button type="button" data-arc-del="${item.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold cursor-pointer">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      ['arcFilterClass', 'arcFilterYear', 'arcFilterMonth', 'arcFilterExam'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', renderResultArchive);
+      });
+
+      const btnOpenAddArchive = document.getElementById('btnOpenAddArchive');
+      if (btnOpenAddArchive) {
+        btnOpenAddArchive.addEventListener('click', () => {
+          const clsEl = document.getElementById('arcInputClass');
+          if (clsEl) {
+            clsEl.innerHTML = state.settings.classes.map((c) => `<option value="${c}">${c}</option>`).join('');
+          }
+          const now = new Date();
+          const yrEl = document.getElementById('arcInputYear');
+          if (yrEl) yrEl.value = String(now.getFullYear());
+          const moEl = document.getElementById('arcInputMonth');
+          if (moEl) moEl.value = ARCHIVE_MONTH_NAMES[now.getMonth()] || 'January';
+          document.getElementById('arcInputTitle').value = '';
+          document.getElementById('arcInputSub').value = '';
+          document.getElementById('arcInputNote').value = '';
+          document.getElementById('arcInputFile').value = '';
+          const m = document.getElementById('modalAddArchive');
+          m.classList.remove('hidden');
+          m.classList.add('flex');
+        });
+      }
+
+      const formAddArchive = document.getElementById('formAddArchive');
+      if (formAddArchive) {
+        formAddArchive.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          ensureResultArchiveState();
+          const fileInput = document.getElementById('arcInputFile');
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) {
+            showToast('Please select a result file to upload.');
+            return;
+          }
+          const className = document.getElementById('arcInputClass').value || state.settings.classes[0];
+          const subfolder = (document.getElementById('arcInputSub').value || '').trim();
+          const year = (document.getElementById('arcInputYear').value || String(new Date().getFullYear())).trim();
+          const month = document.getElementById('arcInputMonth').value || 'Full Year';
+          const examType = document.getElementById('arcInputExam').value || 'Half Yearly';
+          const note = (document.getElementById('arcInputNote').value || '').trim();
+          const rawTitle = (document.getElementById('arcInputTitle').value || '').trim();
+          const title = rawTitle || `${className} — ${examType} (${month} ${year})`;
+
+          const submitBtn = document.getElementById('btnSubmitArchive');
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Saving...';
+          }
+          try {
+            const savedMeta = await idbPutFile(file);
+            state.resultArchive.push({
+              id: 'arc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+              title,
+              className,
+              subfolder,
+              year,
+              month,
+              examType,
+              note,
+              fileName: savedMeta.name || file.name,
+              fileType: savedMeta.type || file.type || 'application/octet-stream',
+              fileSize: savedMeta.size || file.size || 0,
+              idbId: savedMeta.idbId,
+              createdAt: Date.now()
+            });
+            saveState();
+            closeAllModals();
+            populateArchiveFilterOptions();
+            renderResultArchive();
+            showToast('Result saved to Archive!');
+          } catch (err) {
+            showToast('Could not save file. Please try again.');
+          } finally {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Save to Archive';
+            }
+          }
+        });
+      }
+
+      const arcListBody = document.getElementById('arcListBody');
+      if (arcListBody) {
+        arcListBody.addEventListener('click', async (e) => {
+          const openBtn = e.target.closest('[data-arc-open]');
+          const dlBtn = e.target.closest('[data-arc-dl]');
+          const delBtn = e.target.closest('[data-arc-del]');
+          ensureResultArchiveState();
+
+          if (openBtn) {
+            const id = openBtn.getAttribute('data-arc-open');
+            const item = state.resultArchive.find((x) => x.id === id);
+            if (!item || !item.idbId) return;
+            try {
+              const rec = await idbGetFile(item.idbId);
+              if (!rec || !rec.blob) { showToast('File not found in browser storage.'); return; }
+              const url = URL.createObjectURL(rec.blob);
+              window.open(url, '_blank');
+              setTimeout(() => URL.revokeObjectURL(url), 60000);
+            } catch (_) {
+              showToast('Could not open file.');
+            }
+          } else if (dlBtn) {
+            const id = dlBtn.getAttribute('data-arc-dl');
+            const item = state.resultArchive.find((x) => x.id === id);
+            if (!item || !item.idbId) return;
+            try {
+              const rec = await idbGetFile(item.idbId);
+              if (!rec || !rec.blob) { showToast('File not found in browser storage.'); return; }
+              const url = URL.createObjectURL(rec.blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = item.fileName || 'result';
+              document.body.appendChild(a);
+              a.click();
+              setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+            } catch (_) {
+              showToast('Could not download file.');
+            }
+          } else if (delBtn) {
+            const id = delBtn.getAttribute('data-arc-del');
+            const item = state.resultArchive.find((x) => x.id === id);
+            if (!item) return;
+            if (!confirm(`Delete "${item.title}" from Result Archive?`)) return;
+            if (item.idbId) idbDeleteFile(item.idbId);
+            state.resultArchive = state.resultArchive.filter((x) => x.id !== id);
+            saveState();
+            populateArchiveFilterOptions();
+            renderResultArchive();
+            showToast('Removed from Result Archive.');
+          }
+        });
+      }
 
       // ===== MARKSHEET & CERTIFICATE GENERATOR (Canvas -> PNG Download) =====
       let docPreviewType = 'marksheet';
@@ -5724,11 +6061,51 @@
       // Student Portal Logic (Preview + Shareable Hash Link)
       let studentPortalData = null;
 
+      function matchShareSubScope(subfolder, subScope) {
+        if (!subScope || subScope === 'ALL') return true;
+        if (Array.isArray(subScope)) {
+          if (subScope.length === 0 || subScope.includes('ALL')) return true;
+          return subScope.includes(subfolder || '');
+        }
+        return (subfolder || '') === subScope;
+      }
+
+      function formatShareSubLabel(subScope) {
+        if (!subScope || subScope === 'ALL') return 'All Sub-folders';
+        if (Array.isArray(subScope)) {
+          if (subScope.length === 0 || subScope.includes('ALL')) return 'All Sub-folders';
+          return subScope.join(', ');
+        }
+        return subScope;
+      }
+
+      function getSelectedShareSubfolders() {
+        const allChk = document.getElementById('shareSubAllChk');
+        const listEl = document.getElementById('shareSubMultiList');
+        if (!listEl || (allChk && allChk.checked)) return 'ALL';
+        const checked = Array.from(listEl.querySelectorAll('input[type="checkbox"]:checked')).map((el) => el.value);
+        if (checked.length === 0) return 'ALL';
+        return checked;
+      }
+
+      function updateShareSubMultiLabel() {
+        const labelEl = document.getElementById('shareSubMultiLabel');
+        if (!labelEl) return;
+        const sel = getSelectedShareSubfolders();
+        if (sel === 'ALL') {
+          labelEl.textContent = 'All Sub-folders';
+        } else if (sel.length === 1) {
+          labelEl.textContent = sel[0];
+        } else {
+          labelEl.textContent = `${sel.length} batches selected`;
+        }
+      }
+
       function buildStudentPayload(classScope, noticeText, subScope = 'ALL') {
         const classes = classScope === 'ALL' ? state.settings.classes : [classScope];
         const monthFees = state.fees[CURRENT_MONTH] || {};
         const students = state.students
-          .filter((s) => classes.includes(s.className) && (subScope === 'ALL' || (s.subfolder || '') === subScope))
+          .filter((s) => classes.includes(s.className) && matchShareSubScope(s.subfolder, subScope))
           .map((s) => {
             const feeRec = monthFees[s.id] || {};
             return {
@@ -6120,18 +6497,29 @@
 
       function updateShareSubScopeOptions() {
         const scope = document.getElementById('shareClassScope').value;
-        const subSel = document.getElementById('shareSubScope');
-        if (scope === 'ALL') {
-          subSel.innerHTML = '<option value="ALL">All Sub-folders</option>';
-          return;
+        const listEl = document.getElementById('shareSubMultiList');
+        const allChk = document.getElementById('shareSubAllChk');
+        if (!listEl) return;
+        const subs = scope === 'ALL'
+          ? Array.from(new Set(state.students.map((s) => s.subfolder).filter(Boolean))).sort()
+          : (state.subfolders[scope] || []);
+        if (allChk) allChk.checked = true;
+        if (!subs.length) {
+          listEl.innerHTML = '<div class="px-2 py-1 text-[11px] text-slate-400">No batches added</div>';
+        } else {
+          listEl.innerHTML = subs.map((sb) => `
+            <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-xs text-slate-700">
+              <input type="checkbox" value="${String(sb).replace(/"/g, '&quot;')}" class="share-sub-chk rounded border-slate-300 accent-[#0f4c5c]" />
+              <span class="truncate">${sb}</span>
+            </label>
+          `).join('');
         }
-        const subs = state.subfolders[scope] || [];
-        subSel.innerHTML = '<option value="ALL">All Sub-folders</option>' + subs.map((sb) => `<option value="${sb}">${sb}</option>`).join('');
+        updateShareSubMultiLabel();
       }
 
       async function refreshCachedShareUrl() {
         const scope = document.getElementById('shareClassScope').value;
-        const subScope = document.getElementById('shareSubScope').value || 'ALL';
+        const subScope = getSelectedShareSubfolders();
         const notice = document.getElementById('shareNoticeText').value.trim();
         const payload = buildStudentPayload(scope, notice, subScope);
         const hasFiles = (payload.notes || []).some((n) => n.attachment && n.attachment.data);
@@ -6145,7 +6533,7 @@
       function generateShareUrlSync() {
         if (cachedShareUrl) return cachedShareUrl;
         const scope = document.getElementById('shareClassScope').value;
-        const subScope = document.getElementById('shareSubScope').value || 'ALL';
+        const subScope = getSelectedShareSubfolders();
         const notice = document.getElementById('shareNoticeText').value.trim();
         const payload = buildStudentPayload(scope, notice, subScope);
         const encoded = encodeStudentPayloadSync(payload);
@@ -6162,12 +6550,12 @@
 
       function populateShareStudentSelect() {
         const scope = document.getElementById('shareClassScope').value || 'ALL';
-        const subScope = document.getElementById('shareSubScope').value || 'ALL';
+        const subScope = getSelectedShareSubfolders();
         const stuSel = document.getElementById('shareStudentSelect');
         if (!stuSel) return;
         const students = state.students.filter((s) => {
           const matchCls = scope === 'ALL' || s.className === scope;
-          const matchSub = subScope === 'ALL' || (s.subfolder || '') === subScope;
+          const matchSub = matchShareSubScope(s.subfolder, subScope);
           return matchCls && matchSub;
         }).sort((a, b) => (a.className || '').localeCompare(b.className || '') || (a.roll - b.roll));
 
@@ -6181,7 +6569,7 @@
 
       function buildDirectPortalMessage() {
         const scope = document.getElementById('shareClassScope').value || 'ALL';
-        const subScope = document.getElementById('shareSubScope').value || 'ALL';
+        const subScope = getSelectedShareSubfolders();
         const stuId = document.getElementById('shareStudentSelect').value || 'ALL';
         const salamEl = document.getElementById('shareSalamSelect');
         const salam = salamEl ? salamEl.value : 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ';
@@ -6193,7 +6581,7 @@
 
         if (stuId === 'ALL') {
           if (badge) badge.classList.add('hidden');
-          const label = scope === 'ALL' ? 'All Classes' : (subScope !== 'ALL' ? `${scope} (${subScope})` : scope);
+          const label = scope === 'ALL' ? (subScope !== 'ALL' ? `All Classes (${formatShareSubLabel(subScope)})` : 'All Classes') : (subScope !== 'ALL' ? `${scope} (${formatShareSubLabel(subScope)})` : scope);
           const lines = [];
           if (salam) lines.push(salam);
           lines.push(`${academy} — ${label}`);
@@ -6258,7 +6646,43 @@
       });
 
       document.getElementById('shareClassScope').addEventListener('change', () => { updateShareSubScopeOptions(); populateShareStudentSelect(); buildDirectPortalMessage(); cachedShareUrl = ''; refreshCachedShareUrl(); });
-      document.getElementById('shareSubScope').addEventListener('change', () => { populateShareStudentSelect(); buildDirectPortalMessage(); cachedShareUrl = ''; refreshCachedShareUrl(); });
+      const shareSubMultiBtn = document.getElementById('shareSubMultiBtn');
+      const shareSubMultiMenu = document.getElementById('shareSubMultiMenu');
+      const shareSubAllChk = document.getElementById('shareSubAllChk');
+      const shareSubMultiList = document.getElementById('shareSubMultiList');
+      const onShareSubChanged = () => {
+        updateShareSubMultiLabel();
+        populateShareStudentSelect();
+        buildDirectPortalMessage();
+        cachedShareUrl = '';
+        refreshCachedShareUrl();
+      };
+      if (shareSubMultiBtn && shareSubMultiMenu) {
+        shareSubMultiBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          shareSubMultiMenu.classList.toggle('hidden');
+        });
+        document.addEventListener('click', (e) => {
+          const wrap = document.getElementById('shareSubMultiWrap');
+          if (wrap && !wrap.contains(e.target)) {
+            shareSubMultiMenu.classList.add('hidden');
+          }
+        });
+      }
+      if (shareSubAllChk && shareSubMultiList) {
+        shareSubAllChk.addEventListener('change', () => {
+          if (shareSubAllChk.checked) {
+            shareSubMultiList.querySelectorAll('input[type="checkbox"]').forEach((c) => { c.checked = false; });
+          }
+          onShareSubChanged();
+        });
+        shareSubMultiList.addEventListener('change', (e) => {
+          if (!e.target.classList.contains('share-sub-chk')) return;
+          const anyChecked = shareSubMultiList.querySelectorAll('input[type="checkbox"]:checked').length > 0;
+          shareSubAllChk.checked = !anyChecked;
+          onShareSubChanged();
+        });
+      }
       document.getElementById('shareStudentSelect').addEventListener('change', () => { buildDirectPortalMessage(); });
       document.getElementById('shareSalamSelect').addEventListener('change', () => { buildDirectPortalMessage(); });
       document.getElementById('shareNoticeText').addEventListener('input', () => { buildDirectPortalMessage(); cachedShareUrl = ''; refreshCachedShareUrl(); });
@@ -6382,7 +6806,7 @@
 
       document.getElementById('btnPreviewStudentPortal').addEventListener('click', () => {
         const scope = document.getElementById('shareClassScope').value;
-        const subScope = document.getElementById('shareSubScope').value || 'ALL';
+        const subScope = getSelectedShareSubfolders();
         const notice = document.getElementById('shareNoticeText').value.trim();
         closeAllModals();
         enterStudentPortal(buildStudentPayload(scope, notice, subScope), false);
@@ -6406,8 +6830,8 @@
       document.getElementById('btnShareWhatsApp').addEventListener('click', () => {
         const shareUrl = generateShareUrlSync();
         const scope = document.getElementById('shareClassScope').value;
-        const subScope = document.getElementById('shareSubScope').value || 'ALL';
-        const label = scope === 'ALL' ? 'All Classes' : (subScope !== 'ALL' ? `${scope} • ${subScope}` : scope);
+        const subScope = getSelectedShareSubfolders();
+        const label = scope === 'ALL' ? (subScope !== 'ALL' ? `All Classes • ${formatShareSubLabel(subScope)}` : 'All Classes') : (subScope !== 'ALL' ? `${scope} • ${formatShareSubLabel(subScope)}` : scope);
         const salamEl = document.getElementById('shareSalamSelect');
         const salam = salamEl ? salamEl.value : '';
         const text = `${salam ? salam + '\n' : ''}Check your ${state.settings.academyName} (${label}) Results, Attendance, Fees & Notices here:\n${shareUrl}`;
@@ -7479,5 +7903,79 @@
       window.addEventListener('hashchange', () => { checkSharedStudentHash(); });
     })();
   </script>
+
+  <!-- MODAL: SAVE RESULT TO ARCHIVE -->
+  <div id="modalAddArchive" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-[#0f4c5c]">Save Result to Archive</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+      <form id="formAddArchive" class="space-y-3.5 max-h-[78vh] overflow-y-auto pr-0.5">
+        <div>
+          <label for="arcInputTitle" class="block text-xs font-semibold text-slate-600 mb-1">Result Title (Optional)</label>
+          <input id="arcInputTitle" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" placeholder="e.g., Class 10 Half Yearly Result 2026" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="arcInputClass" class="block text-xs font-semibold text-slate-600 mb-1">Class</label>
+            <select id="arcInputClass" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label for="arcInputSub" class="block text-xs font-semibold text-slate-600 mb-1">Sub-folder / Batch (Optional)</label>
+            <input id="arcInputSub" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" placeholder="e.g., SSC-27 (Special)" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="arcInputYear" class="block text-xs font-semibold text-slate-600 mb-1">Year</label>
+            <input id="arcInputYear" type="number" min="1990" max="2099" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" required />
+          </div>
+          <div>
+            <label for="arcInputMonth" class="block text-xs font-semibold text-slate-600 mb-1">Month</label>
+            <select id="arcInputMonth" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+              <option value="January">January</option>
+              <option value="February">February</option>
+              <option value="March">March</option>
+              <option value="April">April</option>
+              <option value="May">May</option>
+              <option value="June">June</option>
+              <option value="July">July</option>
+              <option value="August">August</option>
+              <option value="September">September</option>
+              <option value="October">October</option>
+              <option value="November">November</option>
+              <option value="December">December</option>
+              <option value="Full Year">Full Year</option>
+            </select>
+          </div>
+          <div>
+            <label for="arcInputExam" class="block text-xs font-semibold text-slate-600 mb-1">Exam Type</label>
+            <select id="arcInputExam" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+              <option value="Half Yearly">Half Yearly</option>
+              <option value="Annual">Annual</option>
+              <option value="Monthly">Monthly</option>
+              <option value="Model Test">Model Test</option>
+              <option value="Final">Final</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="arcInputFile" class="block text-xs font-semibold text-slate-600 mb-1">Upload Result File (PDF, Image, CSV, Excel)</label>
+          <input id="arcInputFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.csv,.xlsx,.xls,.doc,.docx" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-slate-50" required />
+          <p class="text-[11px] text-slate-500 mt-1">Stored safely offline in your browser database for easy viewing &amp; download anytime.</p>
+        </div>
+        <div>
+          <label for="arcInputNote" class="block text-xs font-semibold text-slate-600 mb-1">Note / Remarks (Optional)</label>
+          <textarea id="arcInputNote" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" placeholder="e.g., Combined merit list with attendance bonus"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="close-modal px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Cancel</button>
+          <button type="submit" id="btnSubmitArchive" class="px-4 py-2 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-sm font-semibold cursor-pointer">Save to Archive</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
 </body>
 </html>
