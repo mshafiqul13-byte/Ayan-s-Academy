@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Ayan's Academy" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
@@ -6292,7 +6295,7 @@
           const logoEl = document.getElementById('academyLogoImg');
           const logoSrc = (logoEl && logoEl.src && logoEl.src.startsWith('data:image/')) ? logoEl.src : '';
           function applyPwaIcons(i192, i512) {
-            if (!i192) return;
+            if (!i192 || location.protocol === 'https:' || location.protocol === 'http:') return;
             const favIcon = document.createElement('link');
             favIcon.rel = 'icon';
             favIcon.type = 'image/png';
@@ -6315,11 +6318,13 @@
                 { src: i512 || i192, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
               ]
             };
-            const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-            const mLink = document.createElement('link');
-            mLink.rel = 'manifest';
-            mLink.href = URL.createObjectURL(mBlob);
-            document.head.appendChild(mLink);
+            if (location.protocol !== 'https:' && location.protocol !== 'http:') {
+              const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+              const mLink = document.createElement('link');
+              mLink.rel = 'manifest';
+              mLink.href = URL.createObjectURL(mBlob);
+              document.head.appendChild(mLink);
+            }
           }
           if (logoSrc) {
             const lImg = new Image();
@@ -6341,6 +6346,9 @@
             lImg.src = logoSrc;
           } else {
             applyPwaIcons(makeIconDataUrl(192), makeIconDataUrl(512));
+          }
+          if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
           }
           let deferredPrompt = null;
           const installBtn = document.getElementById('btnInstallApp');
