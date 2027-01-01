@@ -6289,12 +6289,19 @@
             ctx.fillText('AA', size / 2, size / 2);
             return c.toDataURL('image/png');
           }
-          const icon192 = makeIconDataUrl(192);
-          const icon512 = makeIconDataUrl(512);
-          if (icon192) {
+          const logoEl = document.getElementById('academyLogoImg');
+          const logoSrc = (logoEl && logoEl.src && logoEl.src.startsWith('data:image/')) ? logoEl.src : '';
+          function applyPwaIcons(i192, i512) {
+            if (!i192) return;
+            const favIcon = document.createElement('link');
+            favIcon.rel = 'icon';
+            favIcon.type = 'image/png';
+            favIcon.sizes = '192x192';
+            favIcon.href = i192;
+            document.head.appendChild(favIcon);
             const appleIcon = document.createElement('link');
             appleIcon.rel = 'apple-touch-icon';
-            appleIcon.href = icon192;
+            appleIcon.href = i192;
             document.head.appendChild(appleIcon);
             const manifest = {
               name: state.settings.academyName,
@@ -6304,8 +6311,8 @@
               background_color: '#f1f5f9',
               theme_color: '#0f4c5c',
               icons: [
-                { src: icon192, sizes: '192x192', type: 'image/png' },
-                { src: icon512, sizes: '512x512', type: 'image/png' }
+                { src: i192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                { src: i512 || i192, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
               ]
             };
             const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
@@ -6314,12 +6321,38 @@
             mLink.href = URL.createObjectURL(mBlob);
             document.head.appendChild(mLink);
           }
+          if (logoSrc) {
+            const lImg = new Image();
+            lImg.onload = () => {
+              const renderLogoIcon = (sz) => {
+                const c = document.createElement('canvas');
+                c.width = sz; c.height = sz;
+                const ctx = c.getContext('2d');
+                if (!ctx) return logoSrc;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, sz, sz);
+                const pad = Math.round(sz * 0.04);
+                ctx.drawImage(lImg, pad, pad, sz - pad * 2, sz - pad * 2);
+                return c.toDataURL('image/png');
+              };
+              applyPwaIcons(renderLogoIcon(192), renderLogoIcon(512));
+            };
+            lImg.onerror = () => applyPwaIcons(makeIconDataUrl(192), makeIconDataUrl(512));
+            lImg.src = logoSrc;
+          } else {
+            applyPwaIcons(makeIconDataUrl(192), makeIconDataUrl(512));
+          }
           let deferredPrompt = null;
           const installBtn = document.getElementById('btnInstallApp');
           window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
             if (installBtn) installBtn.classList.remove('hidden');
+          });
+          window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            if (installBtn) installBtn.classList.add('hidden');
+            if (typeof showToast === 'function') showToast("Ayan's Academy installed!");
           });
           if (installBtn) {
             installBtn.addEventListener('click', async () => {
