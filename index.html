@@ -272,7 +272,12 @@
             </select>
             <button type="button" id="btnExportAttPdf" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold cursor-pointer">Export PDF</button>
           </div>
-          <div id="attMonthlyActions" class="hidden flex flex-wrap gap-2">
+          <div id="attMonthlyActions" class="hidden flex flex-wrap gap-2 items-center">
+            <select id="attContactRangeMode" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-medium bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="monthly">Contact: Monthly</option>
+              <option value="weekly">Contact: Weekly (7 Days)</option>
+            </select>
+            <button type="button" id="btnDownloadContactPdf" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold cursor-pointer">Contact Summary PDF</button>
             <button type="button" id="btnExportMonthlyAttCsv" class="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold cursor-pointer">Export CSV</button>
             <button type="button" id="btnPrintMonthlyAtt" class="px-4 py-2 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-xs sm:text-sm font-semibold cursor-pointer">Print Monthly Sheet</button>
           </div>
@@ -719,6 +724,7 @@
                 <option value="Half Yearly">Half Yearly</option>
                 <option value="Annual">Annual</option>
                 <option value="Monthly">Monthly</option>
+                <option value="Test">Test</option>
                 <option value="Model Test">Model Test</option>
                 <option value="Final">Final</option>
               </select>
@@ -781,6 +787,7 @@
                 <th class="py-3 px-4">Student Name</th>
                 <th class="py-3 px-4">Monthly Fee</th>
                 <th class="py-3 px-4">Paid</th>
+                <th class="py-3 px-4">Paid Date</th>
                 <th class="py-3 px-4">Due</th>
                 <th class="py-3 px-4">Status</th>
                 <th class="py-3 px-4 text-right">Action</th>
@@ -1406,6 +1413,10 @@
           <input id="feePaidAmount" type="number" min="0" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
         </div>
         <div>
+          <label for="feePaidDate" class="block text-xs font-semibold text-slate-600 mb-1">Payment Date</label>
+          <input id="feePaidDate" type="date" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        </div>
+        <div>
           <label for="feeNote" class="block text-xs font-semibold text-slate-600 mb-1">Payment Note (Optional)</label>
           <input id="feeNote" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" placeholder="e.g., Cash / bKash" />
         </div>
@@ -1872,6 +1883,14 @@
         if (!Array.isArray(s.yearlyPlans)) s.yearlyPlans = [];
         if (!Array.isArray(s.batchSchedules)) s.batchSchedules = [];
         if (!Array.isArray(s.customSubjects)) s.customSubjects = [];
+        if (!s.attDayLogs || typeof s.attDayLogs !== 'object') s.attDayLogs = {};
+        if (!Array.isArray(s.resultArchive)) s.resultArchive = [];
+        s.resultArchive = s.resultArchive.map((item) => {
+          if (item && item.idbId && typeof item.idbId === 'object') {
+            return Object.assign({}, item, { idbId: item.idbId.idbId || '' });
+          }
+          return item;
+        });
         return s;
       }
 
@@ -2514,7 +2533,7 @@
 
         const tbody = document.getElementById('feeTableBody');
         if (batchStudents.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500">No students found in this selection.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-500">No students found in this selection.</td></tr>`;
           return;
         }
 
@@ -2536,10 +2555,14 @@
               </td>
               <td class="py-3 px-4 font-medium text-slate-700">${cur}${fee}</td>
               <td class="py-3 px-4 font-semibold text-emerald-700">${cur}${paid}</td>
+              <td class="py-3 px-4 text-xs font-medium text-slate-600 whitespace-nowrap">${paid > 0 && rec.date ? rec.date : '-'}</td>
               <td class="py-3 px-4 font-semibold text-rose-600">${cur}${due}</td>
               <td class="py-3 px-4">${statusBadge}</td>
-              <td class="py-3 px-4 text-right">
-                <button type="button" data-collect-fee="${s.id}" class="px-3 py-1 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-xs font-semibold cursor-pointer">${due === 0 ? 'Edit' : 'Collect'}</button>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" data-fee-receipt="${s.id}" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold cursor-pointer">Receipt</button>
+                  <button type="button" data-collect-fee="${s.id}" class="px-3 py-1 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-xs font-semibold cursor-pointer">${due === 0 ? 'Edit' : 'Collect'}</button>
+                </div>
               </td>
             </tr>
           `;
@@ -2937,6 +2960,183 @@
       });
       document.getElementById('attMonthInput').addEventListener('change', renderMonthlyAttendance);
       document.getElementById('btnPrintMonthlyAtt').addEventListener('click', () => window.print());
+      const btnDownloadContactPdf = document.getElementById('btnDownloadContactPdf');
+      if (btnDownloadContactPdf) {
+        btnDownloadContactPdf.addEventListener('click', () => {
+          const cls = document.getElementById('attClassSelect').value || state.settings.classes[0];
+          const grpEl = document.getElementById('attGroupSelect');
+          const grpLabel = grpEl && grpEl.value && grpEl.value !== 'ALL' ? grpEl.value : 'All Groups';
+          const rangeMode = (document.getElementById('attContactRangeMode') && document.getElementById('attContactRangeMode').value) || 'monthly';
+          const monthVal = document.getElementById('attMonthInput').value || CURRENT_MONTH;
+          const batchStudents = getAttBatchStudents();
+          const stuMap = new Map(batchStudents.map((s) => [s.id, s]));
+
+          // Determine date range filter
+          let rangeTitle = '';
+          let fileTag = '';
+          const todayRef = new Date((document.getElementById('attDateInput').value || TODAY_STR) + 'T00:00:00');
+          const weekStart = new Date(todayRef);
+          weekStart.setDate(todayRef.getDate() - 6);
+          const toIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const weekStartStr = toIso(weekStart);
+          const weekEndStr = toIso(todayRef);
+
+          if (rangeMode === 'weekly') {
+            rangeTitle = `Weekly (${weekStartStr} to ${weekEndStr})`;
+            fileTag = `weekly_${weekEndStr}`;
+          } else {
+            rangeTitle = `Monthly (${monthVal})`;
+            fileTag = `monthly_${monthVal}`;
+          }
+
+          const allLogs = state.contactLogs || {};
+          const entries = [];
+          Object.keys(allLogs).sort().forEach((dStr) => {
+            if (rangeMode === 'weekly') {
+              if (dStr < weekStartStr || dStr > weekEndStr) return;
+            } else {
+              if (!dStr.startsWith(monthVal)) return;
+            }
+            const dayMap = allLogs[dStr] || {};
+            Object.keys(dayMap).forEach((stuId) => {
+              const stu = stuMap.get(stuId);
+              if (!stu) return;
+              const rec = dayMap[stuId] || {};
+              const st = (rec.status || '').trim();
+              const nt = (rec.note || '').trim();
+              if (!st && !nt) return;
+              entries.push({
+                date: dStr,
+                roll: stu.roll,
+                name: stu.name,
+                phone: stu.phone || '-',
+                status: st || 'Logged',
+                note: nt || '-'
+              });
+            });
+          });
+
+          if (!entries.length) {
+            showToast(`No guardian contact logs found for ${rangeTitle}.`);
+            return;
+          }
+
+          const okCount = entries.filter((e) => /ok|talked|picked|answered|done|reached/i.test(e.status)).length;
+          const failCount = entries.filter((e) => /fail|no|not|busy|off|unreach|missed/i.test(e.status)).length;
+
+          const W = 1240;
+          const rowH = 42;
+          const startY = 250;
+          const tableHeaderH = 48;
+          const footerH = 110;
+          const H = Math.max(1754, startY + tableHeaderH + entries.length * rowH + footerH);
+
+          const c = document.createElement('canvas');
+          c.width = W;
+          c.height = H;
+          const ctx = c.getContext('2d');
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(24, 24, W - 48, H - 48);
+
+          // Banner
+          ctx.fillStyle = '#0f4c5c';
+          ctx.fillRect(24, 24, W - 48, 128);
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 40px Georgia, serif';
+          ctx.fillText((state.settings.academyName || "Ayan's Academy").toUpperCase(), W / 2, 80);
+          ctx.fillStyle = '#fde68a';
+          ctx.font = 'bold 19px Arial, sans-serif';
+          ctx.fillText(`GUARDIAN CONTACT SUMMARY • ${rangeTitle.toUpperCase()}`, W / 2, 118);
+
+          // Meta strip
+          ctx.fillStyle = '#f1f5f9';
+          ctx.fillRect(48, 170, W - 96, 48);
+          ctx.fillStyle = '#1e293b';
+          ctx.font = 'bold 17px Arial, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`Class: ${cls}  •  ${grpLabel}`, 66, 200);
+          ctx.textAlign = 'right';
+          ctx.fillText(`Total: ${entries.length}  •  OK: ${okCount}  •  Failed/Missed: ${failCount}`, W - 66, 200);
+
+          // Table
+          const tableX = 48;
+          const tableW = W - 96; // 1144
+          const cols = [
+            { label: 'DATE', w: 126, align: 'center' },
+            { label: 'ROLL', w: 72, align: 'center' },
+            { label: 'STUDENT NAME', w: 250, align: 'left' },
+            { label: 'PHONE', w: 162, align: 'center' },
+            { label: 'STATUS', w: 166, align: 'center' },
+            { label: 'NOTE / REMARKS', w: 368, align: 'left' }
+          ];
+
+          let y = startY;
+          ctx.fillStyle = '#0b3a47';
+          ctx.fillRect(tableX, y, tableW, tableHeaderH);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 15px Arial, sans-serif';
+          let cx = tableX;
+          cols.forEach((col) => {
+            if (col.align === 'left') {
+              ctx.textAlign = 'left';
+              ctx.fillText(col.label, cx + 10, y + 30);
+            } else {
+              ctx.textAlign = 'center';
+              ctx.fillText(col.label, cx + col.w / 2, y + 30);
+            }
+            cx += col.w;
+          });
+          y += tableHeaderH;
+
+          entries.forEach((row, idx) => {
+            ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+            ctx.fillRect(tableX, y, tableW, rowH);
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(tableX, y, tableW, rowH);
+
+            const nm = String(row.name || '');
+            const shortNm = nm.length > 24 ? nm.slice(0, 23) + '…' : nm;
+            const nt = String(row.note || '-');
+            const shortNt = nt.length > 36 ? nt.slice(0, 35) + '…' : nt;
+
+            const vals = [row.date, String(row.roll || ''), shortNm, row.phone, row.status, shortNt];
+            cx = tableX;
+            cols.forEach((col, i) => {
+              const isOk = /ok|talked|picked|answered|done|reached/i.test(row.status);
+              const isFail = /fail|no|not|busy|off|unreach|missed/i.test(row.status);
+              ctx.fillStyle = i === 4 ? (isOk ? '#047857' : (isFail ? '#be123c' : '#334155')) : '#0f172a';
+              ctx.font = (i === 1 || i === 2 || i === 4) ? 'bold 15px Arial, sans-serif' : '15px Arial, sans-serif';
+              if (col.align === 'left') {
+                ctx.textAlign = 'left';
+                ctx.fillText(vals[i], cx + 10, y + 26);
+              } else {
+                ctx.textAlign = 'center';
+                ctx.fillText(vals[i], cx + col.w / 2, y + 26);
+              }
+              cx += col.w;
+            });
+            y += rowH;
+          });
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = '15px Arial, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`Generated by ${state.settings.academyName || "Ayan's Academy"}  •  ${TODAY_STR}`, 48, H - 46);
+          ctx.textAlign = 'right';
+          ctx.fillText('Teacher Signature: ______________________', W - 48, H - 46);
+
+          const jpegUrl = c.toDataURL('image/jpeg', 0.92);
+          const blob = buildSinglePagePdfBlob(jpegUrl, W, H, false);
+          triggerPdfBlobDownload(blob, `ayans_contact_summary_${cls.replace(/\s+/g, '_')}_${fileTag}.pdf`);
+          showToast(`Contact Summary PDF downloaded (${entries.length} logs)!`);
+        });
+      }
       document.getElementById('btnExportMonthlyAttCsv').addEventListener('click', () => {
         const cls = document.getElementById('attClassSelect').value || state.settings.classes[0];
         const grp = document.getElementById('attGroupSelect').value || 'ALL';
@@ -3964,6 +4164,7 @@
         if (examType === 'Annual') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
         if (examType === 'Half Yearly') return 'bg-indigo-100 text-indigo-800 border-indigo-200';
         if (examType === 'Final') return 'bg-rose-100 text-rose-800 border-rose-200';
+        if (examType === 'Test') return 'bg-sky-100 text-sky-800 border-sky-200';
         if (examType === 'Model Test') return 'bg-amber-100 text-amber-800 border-amber-200';
         return 'bg-teal-100 text-teal-800 border-teal-200';
       }
@@ -4084,7 +4285,34 @@
             submitBtn.textContent = 'Saving...';
           }
           try {
-            const savedMeta = await idbPutFile(file);
+            let idbId = '';
+            let dataUrl = '';
+            let savedName = file.name;
+            let savedType = file.type || 'application/octet-stream';
+            let savedSize = file.size || 0;
+            try {
+              const savedMeta = await idbPutFile(file);
+              if (savedMeta && savedMeta.idbId) {
+                idbId = savedMeta.idbId;
+                savedName = savedMeta.name || savedName;
+                savedType = savedMeta.type || savedType;
+                savedSize = savedMeta.size || savedSize;
+              }
+            } catch (_) {
+              // Fallback for browsers/WebViews where IndexedDB is unavailable
+            }
+            if (!idbId) {
+              if (file.size <= 3 * 1024 * 1024) {
+                dataUrl = await new Promise((resolve, reject) => {
+                  const r = new FileReader();
+                  r.onload = () => resolve(String(r.result || ''));
+                  r.onerror = () => reject(new Error('File read failed'));
+                  r.readAsDataURL(file);
+                });
+              } else {
+                throw new Error('File too large for fallback storage (max 3MB without IndexedDB).');
+              }
+            }
             state.resultArchive.push({
               id: 'arc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
               title,
@@ -4094,19 +4322,25 @@
               month,
               examType,
               note,
-              fileName: savedMeta.name || file.name,
-              fileType: savedMeta.type || file.type || 'application/octet-stream',
-              fileSize: savedMeta.size || file.size || 0,
-              idbId: savedMeta.idbId,
+              fileName: savedName,
+              fileType: savedType,
+              fileSize: savedSize,
+              idbId,
+              dataUrl,
               createdAt: Date.now()
             });
             saveState();
             closeAllModals();
+            // Reset filters so the newly uploaded result is immediately visible (never shows 0)
             populateArchiveFilterOptions();
+            const fc = document.getElementById('arcFilterClass'); if (fc) fc.value = 'ALL';
+            const fy = document.getElementById('arcFilterYear'); if (fy) fy.value = 'ALL';
+            const fm = document.getElementById('arcFilterMonth'); if (fm) fm.value = 'ALL';
+            const fe = document.getElementById('arcFilterExam'); if (fe) fe.value = 'ALL';
             renderResultArchive();
-            showToast('Result saved to Archive!');
+            showToast(`Saved to Result Archive! (Total: ${state.resultArchive.length})`);
           } catch (err) {
-            showToast('Could not save file. Please try again.');
+            showToast((err && err.message) ? err.message : 'Could not save file. Please try again.');
           } finally {
             if (submitBtn) {
               submitBtn.disabled = false;
@@ -4127,30 +4361,42 @@
           if (openBtn) {
             const id = openBtn.getAttribute('data-arc-open');
             const item = state.resultArchive.find((x) => x.id === id);
-            if (!item || !item.idbId) return;
+            if (!item) return;
             try {
-              const rec = await idbGetFile(item.idbId);
-              if (!rec || !rec.blob) { showToast('File not found in browser storage.'); return; }
-              const url = URL.createObjectURL(rec.blob);
+              let url = '';
+              if (item.idbId) {
+                const rec = await idbGetFile(item.idbId);
+                if (rec && rec.blob) url = URL.createObjectURL(rec.blob);
+              }
+              if (!url && item.dataUrl) {
+                url = item.dataUrl;
+              }
+              if (!url) { showToast('File not found in browser storage.'); return; }
               window.open(url, '_blank');
-              setTimeout(() => URL.revokeObjectURL(url), 60000);
+              if (url.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(url), 60000);
             } catch (_) {
               showToast('Could not open file.');
             }
           } else if (dlBtn) {
             const id = dlBtn.getAttribute('data-arc-dl');
             const item = state.resultArchive.find((x) => x.id === id);
-            if (!item || !item.idbId) return;
+            if (!item) return;
             try {
-              const rec = await idbGetFile(item.idbId);
-              if (!rec || !rec.blob) { showToast('File not found in browser storage.'); return; }
-              const url = URL.createObjectURL(rec.blob);
+              let url = '';
+              if (item.idbId) {
+                const rec = await idbGetFile(item.idbId);
+                if (rec && rec.blob) url = URL.createObjectURL(rec.blob);
+              }
+              if (!url && item.dataUrl) {
+                url = item.dataUrl;
+              }
+              if (!url) { showToast('File not found in browser storage.'); return; }
               const a = document.createElement('a');
               a.href = url;
               a.download = item.fileName || 'result';
               document.body.appendChild(a);
               a.click();
-              setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+              setTimeout(() => { a.remove(); if (url.startsWith('blob:')) URL.revokeObjectURL(url); }, 1500);
             } catch (_) {
               showToast('Could not download file.');
             }
@@ -5639,6 +5885,8 @@
         document.getElementById('feeStuMeta').textContent = `${stu.className} • Monthly Fee: ${state.settings.currency}${stu.monthlyFee} • Month: ${month}`;
         document.getElementById('feePaidAmount').value = rec.paid > 0 ? rec.paid : stu.monthlyFee;
         document.getElementById('feeNote').value = rec.note || '';
+          const feeDateEl = document.getElementById('feePaidDate');
+          if (feeDateEl) feeDateEl.value = rec.date || TODAY_STR;
         const m = document.getElementById('modalFee');
         m.classList.remove('hidden');
         m.classList.add('flex');
@@ -5651,11 +5899,182 @@
         const paid = Number(document.getElementById('feePaidAmount').value);
         const note = document.getElementById('feeNote').value.trim();
         if (!state.fees[month]) state.fees[month] = {};
-        state.fees[month][stuId] = { paid, note, date: TODAY_STR };
+        const paidDate = (document.getElementById('feePaidDate') && document.getElementById('feePaidDate').value) || TODAY_STR;
+        state.fees[month][stuId] = { paid, note, date: paidDate };
         saveState();
         closeAllModals();
         renderFees();
         showToast('Fee payment recorded!');
+      });
+
+      let currentFeeReceipt = null;
+
+      function buildFeeReceiptText(r) {
+        const lines = [
+          `${r.academy} — Fee Receipt`,
+          `Student: ${r.name} (Roll ${r.roll})`,
+          `Class: ${r.className}${r.subfolder ? ' (' + r.subfolder + ')' : ''}`,
+          `Month: ${r.month}`,
+          `Payment Date: ${r.date}`,
+          `Total Fee: ${r.cur}${r.totalFee}`,
+          `Paid: ${r.cur}${r.paid}`,
+          `Due: ${r.cur}${r.due}`,
+          `Status: ${r.status}`
+        ];
+        if (r.note) lines.push(`Note: ${r.note}`);
+        lines.push('', `Thank you! — ${r.academy}`);
+        return lines.join('\n');
+      }
+
+      document.getElementById('feeTableBody').addEventListener('click', (e) => {
+        const rBtn = e.target.closest('[data-fee-receipt]');
+        if (!rBtn) return;
+        const stuId = rBtn.getAttribute('data-fee-receipt');
+        const stu = state.students.find((s) => s.id === stuId);
+        if (!stu) return;
+        const month = document.getElementById('feeMonthInput').value || CURRENT_MONTH;
+        const cur = state.settings.currency || '৳';
+        const academy = state.settings.academyName || "Ayan's Academy";
+        const rec = (state.fees[month] && state.fees[month][stuId]) || { paid: 0, note: '', date: TODAY_STR };
+        const totalFee = Number(stu.monthlyFee || 0);
+        const paid = Number(rec.paid || 0);
+        const due = Math.max(0, totalFee - paid);
+        const status = (due === 0 && totalFee > 0) ? 'PAID' : (paid > 0 && due > 0 ? 'PARTIAL' : 'DUE');
+        const date = rec.date || TODAY_STR;
+
+        currentFeeReceipt = {
+          academy, cur, month, date,
+          name: stu.name, roll: stu.roll, className: stu.className,
+          subfolder: stu.subfolder || '', phone: stu.phone || '',
+          totalFee, paid, due, status, note: rec.note || ''
+        };
+
+        const statusCls = status === 'PAID'
+          ? 'bg-emerald-100 text-emerald-800'
+          : (status === 'PARTIAL' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+
+        document.getElementById('feeReceiptPreview').innerHTML = `
+          <div class="text-center border-b border-slate-200 pb-2.5 mb-2">
+            <div class="text-base font-extrabold text-[#0f4c5c] tracking-wide">${academy.toUpperCase()}</div>
+            <div class="text-[11px] font-semibold text-slate-500">OFFICIAL FEE RECEIPT • ${month}</div>
+          </div>
+          <div class="flex justify-between"><span class="text-slate-500">Student</span><span class="font-bold text-slate-900">${stu.name} (Roll ${stu.roll})</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Class / Batch</span><span class="font-semibold text-slate-800">${stu.className}${stu.subfolder ? ' (' + stu.subfolder + ')' : ''}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Payment Date</span><span class="font-semibold text-slate-800">${date}</span></div>
+          <div class="border-t border-slate-200 pt-2 mt-2 space-y-1">
+            <div class="flex justify-between"><span class="text-slate-600">Total Fee</span><span class="font-bold text-slate-900">${cur}${totalFee}</span></div>
+            <div class="flex justify-between"><span class="text-slate-600">Paid</span><span class="font-bold text-emerald-700">${cur}${paid}</span></div>
+            <div class="flex justify-between"><span class="text-slate-600">Due</span><span class="font-bold text-rose-600">${cur}${due}</span></div>
+          </div>
+          <div class="flex justify-between items-center pt-2 border-t border-slate-200">
+            <span class="text-slate-500 text-xs">Status</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${statusCls}">${status}</span>
+          </div>
+          ${rec.note ? `<div class="text-xs text-slate-500 pt-1">Note: ${rec.note}</div>` : ''}
+        `;
+
+        const m = document.getElementById('modalFeeReceipt');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+
+      document.getElementById('btnCopyFeeReceipt').addEventListener('click', () => {
+        if (!currentFeeReceipt) return;
+        const text = buildFeeReceiptText(currentFeeReceipt);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Receipt copied!')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      document.getElementById('btnSendFeeReceiptSms').addEventListener('click', () => {
+        if (!currentFeeReceipt) return;
+        const text = buildFeeReceiptText(currentFeeReceipt);
+        const rawPhone = String(currentFeeReceipt.phone || '').replace(/[^\d+]/g, '');
+        const url = rawPhone
+          ? `sms:${rawPhone}?body=${encodeURIComponent(text)}`
+          : `sms:?body=${encodeURIComponent(text)}`;
+        window.open(url, '_blank');
+      });
+
+      document.getElementById('btnSendFeeReceiptWa').addEventListener('click', () => {
+        if (!currentFeeReceipt) return;
+        const text = buildFeeReceiptText(currentFeeReceipt);
+        const waNum = formatPhoneForWA(currentFeeReceipt.phone);
+        const url = waNum
+          ? `https://wa.me/${waNum}?text=${encodeURIComponent(text)}`
+          : `https://wa.me/?text=${encodeURIComponent(text)}`;
+        window.open(url, '_blank');
+      });
+
+      document.getElementById('btnDownloadFeeReceiptPdf').addEventListener('click', () => {
+        if (!currentFeeReceipt) return;
+        const r = currentFeeReceipt;
+        const W = 900;
+        const H = 640;
+        const c = document.createElement('canvas');
+        c.width = W;
+        c.height = H;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#0f4c5c';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(20, 20, W - 40, H - 40);
+
+        ctx.fillStyle = '#0f4c5c';
+        ctx.fillRect(20, 20, W - 40, 118);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 34px Georgia, serif';
+        ctx.fillText(r.academy.toUpperCase(), W / 2, 74);
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 17px Arial, sans-serif';
+        ctx.fillText(`OFFICIAL FEE RECEIPT  •  ${r.month}`, W / 2, 110);
+
+        let y = 190;
+        const drawRow = (lbl, val, valColor, boldVal) => {
+          ctx.fillStyle = '#64748b';
+          ctx.font = 'bold 18px Arial, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(lbl, 70, y);
+          ctx.fillStyle = valColor || '#0f172a';
+          ctx.font = (boldVal ? 'bold ' : '') + '20px Arial, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(val, W - 70, y);
+          y += 46;
+        };
+
+        drawRow('Student Name', `${r.name} (Roll ${r.roll})`, '#0f172a', true);
+        drawRow('Class / Batch', `${r.className}${r.subfolder ? ' (' + r.subfolder + ')' : ''}`, '#334155', false);
+        drawRow('Payment Date', r.date, '#0f172a', true);
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(70, y - 22);
+        ctx.lineTo(W - 70, y - 22);
+        ctx.stroke();
+
+        drawRow('Total Fee', `${r.cur}${r.totalFee}`, '#0f172a', true);
+        drawRow('Paid Amount', `${r.cur}${r.paid}`, '#047857', true);
+        drawRow('Due Amount', `${r.cur}${r.due}`, r.due > 0 ? '#be123c' : '#047857', true);
+        drawRow('Status', r.status, r.status === 'PAID' ? '#047857' : (r.status === 'PARTIAL' ? '#b45309' : '#be123c'), true);
+        if (r.note) drawRow('Note', r.note, '#475569', false);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '15px Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Thank you for your payment!`, 70, H - 56);
+        ctx.textAlign = 'right';
+        ctx.fillText('Authorized Signature: __________________', W - 70, H - 56);
+
+        const jpegUrl = c.toDataURL('image/jpeg', 0.93);
+        const blob = buildSinglePagePdfBlob(jpegUrl, W, H, true);
+        triggerPdfBlobDownload(blob, `fee_receipt_${r.name.replace(/\s+/g, '_')}_${r.month}.pdf`);
+        showToast('Fee Receipt PDF downloaded!');
       });
 
       document.getElementById('btnExportFeeCsv').addEventListener('click', () => {
@@ -7955,6 +8374,7 @@
               <option value="Half Yearly">Half Yearly</option>
               <option value="Annual">Annual</option>
               <option value="Monthly">Monthly</option>
+              <option value="Test">Test</option>
               <option value="Model Test">Model Test</option>
               <option value="Final">Final</option>
             </select>
@@ -7974,6 +8394,24 @@
           <button type="submit" id="btnSubmitArchive" class="px-4 py-2 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-sm font-semibold cursor-pointer">Save to Archive</button>
         </div>
       </form>
+    </div>
+  </div>
+
+
+  <!-- MODAL: FEE RECEIPT & SEND TO GUARDIAN -->
+  <div id="modalFeeReceipt" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-[#0f4c5c]">Fee Receipt</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+      <div id="feeReceiptPreview" class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2 text-sm"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="btnCopyFeeReceipt" class="px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold cursor-pointer">Copy Text</button>
+        <button type="button" id="btnDownloadFeeReceiptPdf" class="px-3 py-2 rounded-lg bg-[#0f4c5c] hover:bg-[#0b3a47] text-white text-xs sm:text-sm font-semibold cursor-pointer">Download PDF</button>
+        <button type="button" id="btnSendFeeReceiptSms" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold cursor-pointer">Send SMS</button>
+        <button type="button" id="btnSendFeeReceiptWa" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold cursor-pointer">Send WhatsApp</button>
+      </div>
     </div>
   </div>
 
